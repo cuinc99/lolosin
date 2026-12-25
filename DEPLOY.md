@@ -8,8 +8,8 @@ npm run deploy       # menjalankan semua pemeriksaan, lalu menayangkan
 ```
 
 `npx wrangler deploy --dry-run` memeriksa paket tanpa mengirim apa pun. `npx wrangler rollback` kembali ke versi sebelumnya.
-Rilis pertama dibuat lewat API. Rilis dengan Wrangler belum pernah dicoba di akun sungguhan; pada kali pertama,
-baca peringatannya sebelum menyetujui. Migrasi `v1` sudah terpasang dan seharusnya dilewati.
+Rilis pertama (24 Des 2026) dibuat lewat API; sejak 26 Des 2026 rilis memakai Wrangler, dan migrasi `v1` dilewati otomatis.
+Di server tanpa peramban, login dengan `npx wrangler login --device`.
 
 ## Catatan rilis pertama: lewat API
 
