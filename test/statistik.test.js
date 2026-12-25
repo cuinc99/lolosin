@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buatRiwayat, opsiTerbaik, salahSatu, MULAI } from './bantu.js';
-import { penguasaan, subtopikTerlemah, catatLatihan, hariBeruntun, paketSelesai } from '../public/js/statistik.js';
+import { buatRiwayat, opsiTerbaik, salahSatu } from './bantu.js';
+import { penguasaan, golongan, catatLatihan, terbaikPerPaket } from '../public/js/statistik.js';
 import { dataBawaan } from '../public/js/simpanan.js';
-import { keTanggal, tambahHari, selisihHari, tanggalSah, tulisHari, tulisTanggal, tulisJam, tulisDurasi } from '../public/js/util.js';
+import { tambahHari, selisihHari, tanggalSah, tulisTanggal, tulisJam, tulisDurasi } from '../public/js/util.js';
 
 test('penguasaan menggabungkan tes dan latihan', () => {
   const d = dataBawaan();
@@ -12,7 +12,7 @@ test('penguasaan menggabungkan tes dan latihan', () => {
   const p = penguasaan(d);
   assert.deepEqual([p.deret.jumlah, p.deret.nilai, p.deret.maks, p.deret.persen], [5, 5, 25, 20]);
   assert.equal(p.bahasa.persen, 100);
-  assert.deepEqual(subtopikTerlemah(d).map((x) => x.s), ['deret'], 'subtopik bernilai penuh tidak disebut lemah');
+  assert.deepEqual([golongan('deret', p.deret.persen), golongan('bahasa', p.bahasa.persen)], ['lemah', 'kuat']);
 });
 
 test('latihan pada hari yang sama masuk ke satu catatan harian', () => {
@@ -23,14 +23,19 @@ test('latihan pada hari yang sama masuk ke satu catatan harian', () => {
   assert.deepEqual(d.latihan, [{ t: '2026-12-24', s: { tik: [2, 9, 10, 22] } }, { t: '2026-12-25', s: { tik: [1, 1, 5, 9] } }]);
 });
 
-test('hari beruntun dihitung sampai hari ini atau kemarin', () => {
+test('golongan memakai batas yang lebih tinggi untuk TKP', () => {
+  assert.deepEqual([49, 50, 69, 70].map((x) => golongan('deret', x)), ['lemah', 'cukup', 'cukup', 'kuat']);
+  assert.deepEqual([75, 76, 85, 86].map((x) => golongan('tik', x)), ['lemah', 'cukup', 'cukup', 'kuat']);
+});
+
+test('nilai terbaik per paket: hanya paket penuh, yang tertinggi', () => {
   const d = dataBawaan();
-  for (const t of ['2026-12-20', '2026-12-22', '2026-12-23']) d.latihan.push({ t, s: { tik: [1, 5, 5, 9] } });
-  assert.equal(hariBeruntun(d, '2026-12-24', { keTanggal, tambahHari }), 2);
-  d.riwayat.push(buatRiwayat({ mulai: MULAI }));
-  assert.equal(hariBeruntun(d, '2026-12-24', { keTanggal, tambahHari }), 3);
-  assert.equal(hariBeruntun(d, '2026-12-30', { keTanggal, tambahHari }), 0);
-  assert.deepEqual(paketSelesai(d), [1]);
+  const nol = buatRiwayat({ jawab: () => null });
+  const penuh = buatRiwayat();
+  d.riwayat.push(nol, penuh, buatRiwayat({ jawab: salahSatu }), { ...buatRiwayat(), jenis: 'acak', paket: null }, { ...nol, paket: 7 });
+  const t = terbaikPerPaket(d);
+  assert.deepEqual([...t.keys()], [1, 7]);
+  assert.equal(t.get(1), penuh);
 });
 
 test('hitungan tanggal', () => {
@@ -40,7 +45,6 @@ test('hitungan tanggal', () => {
   assert.equal(tanggalSah('2027-02-30'), false);
   assert.equal(tanggalSah('2027-02-02'), true);
   assert.equal(tanggalSah(20270202), false);
-  assert.equal(tulisHari('2026-12-24'), 'Kamis, 24 Des');
   assert.equal(tulisTanggal('2027-02-02'), '2 Februari 2027');
 });
 

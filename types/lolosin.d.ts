@@ -2,10 +2,12 @@
 // Data yang dibaca dari peramban disaring di public/js/simpanan.js; samakan bila bentuknya berubah.
 
 type Subtes = 'TWK' | 'TIU' | 'TKP';
+/** 'acak' hanya ada pada riwayat dari versi lama. */
 type JenisTes = 'paket' | 'acak' | 'kilat';
 /** Indeks opsi 0-4, atau null bila kosong. */
 type Jawaban = number | null;
 
+/** Di berkas public/soal/*.json, `paket`, `subtes`, dan `subtopik` tidak ditulis: ketiganya dibaca dari `id`. */
 interface Soal {
   /** Mis. "P1-TWK-01". Jangan diubah sesudah rilis: riwayat pengguna menyimpannya. */
   id: string;
@@ -14,14 +16,15 @@ interface Soal {
   subtopik: string;
   tingkat: string;
   teks: string;
-  /** Lima opsi. Jangan diubah urutannya sesudah rilis. Kosong pada sebagian soal figural. */
-  opsi?: string[];
+  /** Lima opsi. Jangan diubah urutannya sesudah rilis. Pada soal figural berisi deskripsi gambarnya. */
+  opsi: string[];
   figural?: any;
   /** TWK dan TIU saja. */
   kunci?: number;
   /** TKP saja: poin 1-5 per opsi. */
   bobot?: number[];
   pembahasan: string;
+  rujukan?: string;
 }
 
 /** Ujian yang sedang berjalan (kunci localStorage `lolosin:ujian`). */
@@ -32,19 +35,13 @@ interface Sesi {
   paket: number | null;
   formasi: string;
   netra: boolean;
-  ketat: boolean;
   nama: string;
-  nomor: string;
   mulai: number;
   /** Milidetik. */
   durasi: number;
   soal: string[];
   jawaban: Jawaban[];
   detik: number[];
-  ragu: boolean[];
-  buram: string[];
-  /** Berapa kali layar ditinggalkan; null bila tidak dicatat. */
-  pindah: number | null;
   aktif: number;
   tab: string;
 }
@@ -72,20 +69,26 @@ interface Riwayat {
   soal: string[];
   jawaban: Jawaban[];
   detik: number[];
-  /** Indeks soal yang ditandai ragu (berbeda dari Sesi.ragu). */
-  ragu: number[];
-  pindah: number | null;
   hasil: Hasil;
 }
 
+/** Keluaran /api/analisa sesudah disaring `saringAi`. */
+interface SaranAi {
+  model: string;
+  ringkasan: string;
+  kekuatan: string[];
+  kelemahan: string[];
+  waktu: string;
+  fokus: { s: string; saran: string }[];
+}
+
+/** Tulisan pengguna dan saran AI untuk satu hasil tes. `percobaan` null: catatan bebas dari versi lama. */
 interface Catatan {
   id: string;
   percobaan: string | null;
   dibuat: number;
   judul: string;
-  /** Keluaran analisaAturan atau gabungAi. */
-  analisa: any;
-  centang: Record<string, boolean>;
+  ai: SaranAi | null;
   tulisan: string;
 }
 
@@ -94,11 +97,13 @@ interface Ulang { kotak: number; jatuh: string; salah: number }
 /** Seluruh data pengguna (kunci localStorage `lolosin:data`). Tanggal berbentuk YYYY-MM-DD. */
 interface DataPengguna {
   versi: number;
-  profil: { nama: string; formasi: string; netra: boolean; tanggalSkd: string; target: number | null };
-  setelan: { tema: string; huruf: number; ai: boolean; ketat: boolean; fokus: boolean };
+  profil: { nama: string; formasi: string; netra: boolean; tanggalSkd: string };
+  setelan: { tema: string; huruf: number };
   riwayat: Riwayat[];
+  /** Per hari: subtopik -> [jumlah, nilai, nilai maksimum, detik]. */
   latihan: { t: string; s: Record<string, number[]> }[];
   ulang: Record<string, Ulang>;
+  /** Berapa kali tiap soal pernah tampil. */
   tampil: Record<string, number>;
   catatan: Catatan[];
 }

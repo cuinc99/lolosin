@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { semua, soalPaket, opsiTerbaik, salahSatu } from './bantu.js';
-import { nilai, poinSoal, hasilSoal, perluUlang, cekAmbang, selisihTarget } from '../public/js/penilaian.js';
+import { isiPaket, opsiTerbaik, salahSatu } from './bantu.js';
+import { nilai, poinSoal, hasilSoal, perluUlang, cekAmbang } from '../public/js/penilaian.js';
+import { SEMUA_PAKET } from '../public/js/bank.js';
 import { FORMASI, menitUjian } from '../public/js/skd.js';
 
 const twk = { subtes: 'TWK', kunci: 2 };
@@ -35,8 +36,8 @@ test('yang perlu diulang: salah, kosong, dan TKP bernilai 3 ke bawah', () => {
 });
 
 test('nilai tertinggi 550 dan nilai kosong 0 di semua paket', () => {
-  for (const p of [1, 2, 3]) {
-    const soal = soalPaket(semua, p);
+  for (const p of SEMUA_PAKET) {
+    const soal = isiPaket(p);
     const penuh = nilai(soal, soal.map(opsiTerbaik));
     assert.deepEqual([penuh.subtes.TWK.nilai, penuh.subtes.TIU.nilai, penuh.subtes.TKP.nilai, penuh.total, penuh.maks, penuh.jumlah], [150, 175, 225, 550, 550, 110]);
     const kosong = nilai(soal, soal.map(() => null));
@@ -46,7 +47,7 @@ test('nilai tertinggi 550 dan nilai kosong 0 di semua paket', () => {
 });
 
 test('jumlah subtopik sama dengan jumlah subtes, termasuk waktu', () => {
-  const soal = soalPaket(semua, 2);
+  const soal = isiPaket(2);
   const h = nilai(soal, soal.map((q, i) => (i % 3 ? opsiTerbaik(q) : i % 2 ? salahSatu(q) : null)), soal.map((_, i) => i));
   for (const k of ['jumlah', 'maks', 'nilai', 'benar', 'kosong', 'detik']) {
     const a = Object.values(h.subtes).reduce((x, t) => x + t[k], 0);
@@ -54,13 +55,6 @@ test('jumlah subtopik sama dengan jumlah subtes, termasuk waktu', () => {
     assert.equal(a, b, k);
   }
   assert.equal(h.total, Object.values(h.subtes).reduce((x, t) => x + t.nilai, 0));
-});
-
-test('jarak ke target pribadi hanya berlaku untuk tes 110 soal', () => {
-  assert.equal(selisihTarget({ total: 400, jumlah: 110 }, 420), -20);
-  assert.equal(selisihTarget({ total: 420, jumlah: 110 }, 420), 0);
-  assert.equal(selisihTarget({ total: 400, jumlah: 110 }, null), null);
-  assert.equal(selisihTarget({ total: 90, jumlah: 22 }, 420), null);
 });
 
 // ---- ambang batas ----
@@ -106,7 +100,7 @@ test('semua jenis kebutuhan diuji, dan yang tidak dikenal memakai aturan umum', 
   assert.equal(lolos('entah', 65, 80, 166), true);
 });
 
-test('tes kilat: ambang proporsional dan ditandai perkiraan', () => {
+test('tes singkat: ambang proporsional dan ditandai perkiraan', () => {
   const x = cekAmbang({
     subtes: { TWK: { nilai: 15, maks: 30, jumlah: 6 }, TIU: { nilai: 20, maks: 35, jumlah: 7 }, TKP: { nilai: 34, maks: 45, jumlah: 9 } },
     total: 69, maks: 110, jumlah: 22,

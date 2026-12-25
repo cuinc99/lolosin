@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "Lolosin: simulasi SKD CPNS",
+  "name": "Lolosin: latihan tes CPNS",
   "short_name": "Lolosin",
-  "description": "Latihan SKD CPNS 2026 tanpa akun. Bukan aplikasi resmi BKN.",
+  "description": "Latihan tes SKD CPNS 2026. Simulasi latihan, bukan aplikasi resmi BKN.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#eef2f5",
-  "theme_color": "#2c4257",
+  "background_color": "#eef1f8",
+  "theme_color": "#3247b0",
   "categories": ["education"],
   "icons": [
     { "src": "/ikon/ikon.svg", "sizes": "any", "type": "image/svg+xml" },
@@ -17,7 +17,7 @@
     { "src": "/ikon/ikon-penuh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Ulangan hari ini", "url": "/#/latihan/ulang" },
-    { "name": "Tes kilat", "url": "/#/mulai/kilat" }
+    { "name": "Latihan", "url": "/#/latihan" },
+    { "name": "Tes singkat", "url": "/#/mulai/kilat" }
   ]
 }

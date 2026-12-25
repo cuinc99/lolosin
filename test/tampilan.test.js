@@ -2,10 +2,12 @@
 // (misalnya variabel dipakai sebelum dibuat), bukan tampilan atau tata letaknya.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GudangTiruan } from './bantu.js';
+import { GudangTiruan, buatRiwayat, salahSatu } from './bantu.js';
 
 class Simpul {
   children = [];
+  teks = '';
+  get isi() { return this.teks + (this.textContent ?? '') + this.children.map((a) => (typeof a === 'string' ? a : a?.isi ?? '')).join(' '); }
   style = { setProperty() {} };
   dataset = {};
   classList = { add() {}, remove() {}, toggle: () => false, contains: () => false };
@@ -19,6 +21,8 @@ class Simpul {
   removeEventListener() {}
   querySelector() { return null; }
   querySelectorAll() { return []; }
+  get firstElementChild() { return this.children[0] ?? null; }
+  getBoundingClientRect() { return { top: 0, bottom: 0, height: 0 }; }
   scrollIntoView() {}
   focus() {}
 }
@@ -30,7 +34,7 @@ Object.assign(globalThis, {
     body: new Simpul(),
     documentElement: new Simpul(),
     createElement: () => new Simpul(),
-    createTextNode: () => new Simpul(),
+    createTextNode: (teks) => Object.assign(new Simpul(), { teks: String(teks) }),
     importNode: () => new Simpul(),
     querySelector: () => null,
     querySelectorAll: () => [],
@@ -48,60 +52,85 @@ Object.assign(globalThis, {
 });
 
 const { simpanan } = await import('../public/js/konteks.js');
-const { mulaiTes, selesaikanTes } = await import('../public/js/alur.js');
+const { mulaiTes, selesaikanTes, mintaSaranAi } = await import('../public/js/alur.js');
 const muat = async (berkas, nama) => (await import(`../public/js/tampilan/${berkas}.js`))[nama];
 
 async function render(berkas, nama, ...arg) {
   const hasil = await (await muat(berkas, nama))(...arg);
   assert.ok(hasil.el, `${nama} tidak menghasilkan elemen`);
   hasil.sesudah?.();
+  const { isi } = hasil.el;
+  assert.ok(isi.length > 5, `${nama} kosong`);
+  assert.doesNotMatch(isi, /\bundefined\b|\bNaN\b|\bnull\b|\[object /, `${nama} ${arg}`);
   hasil.tutup?.();
+  return isi;
 }
 
 const LAYAR_UMUM = [
-  ['beranda', 'tampilBeranda'], ['latihan', 'tampilLatihan'], ['catatan', 'tampilCatatan'],
-  ['riwayat', 'tampilRiwayat'], ['materi', 'tampilMateri'], ['pengaturan', 'tampilPengaturan'], ['info', 'tampilInfo'],
+  ['beranda', 'tampilBeranda'], ['latihan', 'tampilLatihan'], ['latihan', 'tampilLatihan', 'TKP'],
+  ['latihan', 'tampilLatihan', 'fokus', 'matriks'], ['latihan', 'tampilLatihan', 'fokus', 'TWK'], ['latihan', 'tampilLatihan', 'ulang'],
+  ['riwayat', 'tampilRiwayat'], ['materi', 'tampilMateri'], ['materi', 'tampilMateri', 'deret'],
+  ['pengaturan', 'tampilPengaturan'], ['info', 'tampilInfo'],
+  ['persiapan', 'tampilPersiapan', 'paket-1'], ['persiapan', 'tampilPersiapan', 'paket-20'], ['persiapan', 'tampilPersiapan', 'kilat'],
 ];
 
 test('layar tanpa data bisa dirender', async () => {
-  for (const [b, n] of LAYAR_UMUM) await render(b, n);
-  await render('persiapan', 'tampilPersiapan', 'paket-1');
+  for (const x of LAYAR_UMUM) await render(...x);
+  for (const x of [['hasil', 'tampilHasil', 'tidakada'], ['pembahasan', 'tampilPembahasan', 'tidakada'], ['persiapan', 'tampilPersiapan', 'paket-99'], ['materi', 'tampilMateri', 'constructor'], ['latihan', 'tampilLatihan', 'fokus', '__proto__']]) await render(...x);
 });
 
-for (const ketat of [false, true]) {
-  test(`layar ujian bisa dirender, mode ketat ${ketat}`, async () => {
-    simpanan.data.setelan.ketat = ketat;
-    await mulaiTes('paket-1');
-    await render('ujian', 'tampilUjian');
-    simpanan.hapusUjian();
-  });
-}
+test('layar ujian bisa dirender', async () => {
+  await mulaiTes('paket-1');
+  await render('ujian', 'tampilUjian');
+  simpanan.hapusUjian();
+});
 
 test('layar sesudah tes bisa dirender', async () => {
-  simpanan.data.setelan.ai = false;
   const sesi = await mulaiTes('kilat');
   sesi.jawaban = sesi.jawaban.map((_, i) => (i % 3 ? 0 : null));
+  sesi.detik = sesi.detik.map(() => 20);
   const r = await selesaikanTes(sesi);
-  await render('hasil', 'tampilHasil', r.id);
-  await render('pembahasan', 'tampilPembahasan', r.id);
-  for (const [b, n] of LAYAR_UMUM) await render(b, n);
-  await render('catatan', 'tampilCatatan', simpanan.data.catatan[0].id);
+  assert.ok(Object.keys(simpanan.data.ulang).length > 0);
+  const lama = { ...buatRiwayat({ jawab: salahSatu }), id: 'acaklama', jenis: /** @type {const} */ ('acak'), paket: null };
+  simpanan.data.riwayat.push(lama, buatRiwayat(), { ...buatRiwayat({ formasi: 'olahragawan' }), id: 'atlet' });
+  simpanan.data.catatan.push({ id: 'cat1', percobaan: null, dibuat: 1, judul: 'Rumus', ai: null, tulisan: 'catatan lama' });
+  for (const id of [r.id, 'acaklama', 'atlet']) {
+    await render('hasil', 'tampilHasil', id);
+    for (const saring of [undefined, 'semua', 'kosong']) await render('pembahasan', 'tampilPembahasan', id, saring);
+  }
+  for (const x of LAYAR_UMUM) await render(...x);
+  assert.match(await render('riwayat', 'tampilRiwayat'), /catatan lama/);
 });
 
-test('tanpa persetujuan, menyelesaikan tes tidak mengirim apa pun', async () => {
+test('soal kosong yang tidak sempat dibaca tidak masuk daftar soal salah', async () => {
+  simpanan.kosongkan();
+  const sesi = await mulaiTes('kilat');
+  sesi.detik = sesi.detik.map((_, i) => (i === 0 ? 30 : 0));
+  await selesaikanTes(sesi);
+  assert.deepEqual(Object.keys(simpanan.data.ulang), [sesi.soal[0]]);
+  assert.deepEqual(simpanan.data.tampil, { [sesi.soal[0]]: 1 });
+});
+
+test('menutup tes yang sama dua kali hanya menghasilkan satu riwayat', async () => {
+  simpanan.kosongkan();
+  const sesi = await mulaiTes('kilat');
+  const a = await selesaikanTes(sesi);
+  const b = await selesaikanTes(sesi);
+  assert.equal(a.id, b.id);
+  assert.equal(simpanan.data.riwayat.length, 1);
+});
+
+test('tidak ada yang terkirim sebelum pengguna meminta saran AI; dua ketukan menjadi satu permintaan', async () => {
   const asli = globalThis.fetch;
   const kiriman = [];
   globalThis.fetch = async (...a) => { kiriman.push(a); return { ok: false, status: 503 }; };
   try {
-    simpanan.kosongkan(); // data bawaan: pengguna belum memilih apa pun
-    await selesaikanTes(await mulaiTes('kilat'));
+    simpanan.kosongkan();
+    const r = await selesaikanTes(await mulaiTes('kilat'));
+    await render('hasil', 'tampilHasil', r.id);
     await new Promise((selesai) => setTimeout(selesai, 20));
     assert.equal(kiriman.length, 0);
-
-    simpanan.data.setelan.ai = true;
-    simpanan.simpan();
-    await selesaikanTes(await mulaiTes('kilat'));
-    await new Promise((selesai) => setTimeout(selesai, 20));
+    assert.deepEqual(await Promise.all([mintaSaranAi(r.id), mintaSaranAi(r.id)]), [{ sebab: 'gagal' }, { sebab: 'gagal' }]);
     assert.equal(kiriman.length, 1);
     assert.equal(kiriman[0][0], '/api/analisa');
   } finally {

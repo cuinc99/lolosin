@@ -3,9 +3,9 @@ import { bukaSimpanan, gudangPeramban } from './simpanan.js';
 import { pesan, idBaru } from './util.js';
 
 const masalah = {
-  penuh: 'Penyimpanan peramban penuh. Ekspor data di Pengaturan, lalu hapus sebagian catatan.',
-  rusak: 'Sebagian data tersimpan rusak dan tidak bisa dibaca. Lolosin memulai dengan data baru.',
-  'tidak-ada': 'Peramban ini menolak penyimpanan. Lolosin tetap jalan, tetapi data hilang saat tab ditutup.',
+  penuh: 'Penyimpanan di perangkat ini penuh. Buka Pengaturan lalu simpan cadangan data Anda.',
+  rusak: 'Sebagian data lama rusak dan tidak bisa dibaca. Lolosin memulai dengan data baru.',
+  'tidak-ada': 'Perangkat ini tidak mengizinkan penyimpanan. Lolosin tetap jalan, tetapi nilai Anda hilang saat halaman ditutup.',
 };
 export const simpanan = bukaSimpanan(gudangPeramban(), (m) => queueMicrotask(() => pesan(masalah[m])));
 export const TAB = idBaru();

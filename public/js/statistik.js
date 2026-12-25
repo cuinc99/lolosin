@@ -1,7 +1,7 @@
 // Statistik gabungan dari riwayat tes dan latihan.
 import { SUBTOPIK } from './skd.js';
 
-/** Penguasaan per subtopik dari lima tes terakhir dan latihan 30 catatan harian terakhir. */
+/** Penguasaan per subtopik dari lima tes terakhir dan latihan 30 catatan harian terakhir. @param {DataPengguna} data */
 export function penguasaan(data) {
   const total = {};
   const tambah = (s, jumlah, nilai, maks) => {
@@ -16,18 +16,22 @@ export function penguasaan(data) {
   return total;
 }
 
-/** Jarak penguasaan terhadap ambang batas umum, dipakai untuk mengurutkan yang paling lemah. */
-const DASAR = { TWK: 65 / 150, TIU: 80 / 175, TKP: 166 / 225 };
-export function subtopikTerlemah(data, n = 3) {
-  const p = penguasaan(data);
-  return Object.keys(p)
-    .filter((s) => p[s].jumlah >= 2 && p[s].persen < 100)
-    .map((s) => ({ s, ...p[s], jarak: (p[s].nilai / (p[s].maks || 1) - DASAR[SUBTOPIK[s].subtes]) / (1 - DASAR[SUBTOPIK[s].subtes]) }))
-    .sort((a, b) => a.jarak - b.jarak)
-    .slice(0, n);
+// Batas "lemah" dan "kuat" dalam persen nilai. TKP lebih tinggi karena ambangnya 166/225 = 74%.
+const BATAS = { TWK: [50, 70], TIU: [50, 70], TKP: [76, 86] };
+/** @returns {'kuat'|'cukup'|'lemah'} */
+export function golongan(s, persen) {
+  const [lemah, kuat] = BATAS[SUBTOPIK[s].subtes];
+  return persen >= kuat ? 'kuat' : persen < lemah ? 'lemah' : 'cukup';
 }
 
-export const paketSelesai = (data) => [...new Set(data.riwayat.filter((r) => r.jenis === 'paket').map((r) => r.paket))];
+/** Nilai terbaik per paket: nomor paket -> riwayat. @param {DataPengguna} data @returns {Map<number, Riwayat>} */
+export function terbaikPerPaket(data) {
+  const hasil = new Map();
+  for (const r of data.riwayat) {
+    if (r.jenis === 'paket' && r.paket && !(hasil.get(r.paket)?.hasil.total >= r.hasil.total)) hasil.set(r.paket, r);
+  }
+  return hasil;
+}
 
 /** Mencatat satu jawaban latihan ke catatan harian. */
 export function catatLatihan(data, { subtopik, nilai, detik, tanggal }) {
@@ -38,16 +42,4 @@ export function catatLatihan(data, { subtopik, nilai, detik, tanggal }) {
   x[1] += nilai;
   x[2] += 5;
   x[3] += Math.round(detik);
-}
-
-/** Banyak hari berturut-turut (sampai hari ini atau kemarin) dengan tes atau latihan. */
-export function hariBeruntun(data, hariIni, { keTanggal, tambahHari }) {
-  const aktif = new Set([...data.latihan.map((l) => l.t), ...data.riwayat.map((r) => keTanggal(new Date(r.selesai)))]);
-  let t = aktif.has(hariIni) ? hariIni : tambahHari(hariIni, -1);
-  let n = 0;
-  while (aktif.has(t)) {
-    n += 1;
-    t = tambahHari(t, -1);
-  }
-  return n;
 }

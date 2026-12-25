@@ -9,7 +9,6 @@ import { tampilUjian } from './tampilan/ujian.js';
 import { tampilHasil } from './tampilan/hasil.js';
 import { tampilPembahasan } from './tampilan/pembahasan.js';
 import { tampilLatihan } from './tampilan/latihan.js';
-import { tampilCatatan } from './tampilan/catatan.js';
 import { tampilRiwayat } from './tampilan/riwayat.js';
 import { tampilMateri } from './tampilan/materi.js';
 import { tampilPengaturan } from './tampilan/pengaturan.js';
@@ -23,12 +22,13 @@ const RUTE = {
   hasil: tampilHasil,
   pembahasan: tampilPembahasan,
   latihan: tampilLatihan,
-  catatan: tampilCatatan,
   riwayat: tampilRiwayat,
   materi: tampilMateri,
   pengaturan: tampilPengaturan,
   info: tampilInfo,
 };
+/** Alamat versi lama yang mungkin masih tersimpan sebagai penanda. */
+const PINDAH = { catatan: 'riwayat' };
 const kepala = document.getElementById('kepala');
 const isi = document.getElementById('isi');
 const kaki = document.getElementById('kaki');
@@ -38,18 +38,18 @@ let giliran = 0;
 
 const galat = () => ({
   judul: 'Terjadi masalah',
-  el: h('div', { class: 'halaman sempit' }, h('h1', {}, 'Halaman ini gagal dimuat'),
-    h('p', {}, 'Data Anda tidak berubah. Periksa koneksi lalu muat ulang. Bila tetap gagal, ekspor data lewat Pengaturan sebagai cadangan.'),
-    h('div', { class: 'baris-tombol' },
-      h('button', { type: 'button', class: 'tombol tombol-utama', onclick: () => location.reload() }, 'Muat ulang'),
-      h('a', { class: 'tombol', href: '#/pengaturan' }, 'Buka pengaturan'))),
+  el: h('div', { class: 'halaman' }, h('h1', {}, 'Halaman ini gagal dimuat'),
+    h('p', { class: 'pengantar' }, 'Data Anda aman. Periksa sambungan internet, lalu coba lagi.'),
+    h('div', { class: 'tumpuk' },
+      h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: () => location.reload() }, 'Coba lagi'),
+      h('a', { class: 'tombol tombol-besar', href: '#/' }, 'Ke beranda'))),
 });
 
 async function tampilkan(pertama = false) {
   const nomor = ++giliran;
   const [bagian = '', ...arg] = location.hash.slice(2).split('/').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } });
   if (!Object.hasOwn(RUTE, bagian)) {
-    gantiRute('');
+    gantiRute(Object.hasOwn(PINDAH, bagian) ? PINDAH[bagian] : '');
     return;
   }
   try { kini?.tutup?.(); } catch { /* tampilan lama tidak boleh menahan yang baru */ }
@@ -68,7 +68,7 @@ async function tampilkan(pertama = false) {
   kini = baru;
   gambarKerangka(kepala, kaki, bagian, Boolean(baru.polos));
   isi.replaceChildren(baru.el);
-  document.title = `${baru.judul || 'Simulasi SKD CPNS 2026'} · Lolosin`;
+  document.title = `${baru.judul || 'Latihan tes CPNS'} | Lolosin`;
   if (!baru.sesudah?.()) {
     scrollTo(0, 0);
     if (!pertama) isi.focus({ preventScroll: true });
@@ -82,7 +82,9 @@ document.querySelector('.lompat').addEventListener('click', (e) => {
   isi.focus();
 });
 addEventListener('storage', (e) => {
-  if (e.key !== KUNCI_SIMPANAN.data && e.key !== null) return;
+  // Sesi ujian ditulis di setiap jawaban; yang penting bagi layar lain hanya mulai dan selesainya.
+  const ujianBerganti = e.key === KUNCI_SIMPANAN.ujian && (e.oldValue === null || e.newValue === null);
+  if (e.key !== KUNCI_SIMPANAN.data && e.key !== null && !ujianBerganti) return;
   simpanan.muatUlang();
   terapkanSetelan();
   if (kini && !kini.polos && !kini.tahan?.()) tampilkan(true);
@@ -102,7 +104,7 @@ let ditawarkan = false;
 function tawarkanVersi() {
   if (!menunggu || ditawarkan || kini?.polos) return;
   ditawarkan = true;
-  pesan('Versi baru Lolosin tersedia.', { label: 'Muat ulang', jalan: () => {
+  pesan('Ada versi baru Lolosin.', { label: 'Perbarui', jalan: () => {
     navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
     menunggu.postMessage('pakai-versi-baru');
   } });

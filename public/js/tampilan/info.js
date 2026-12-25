@@ -1,4 +1,5 @@
-import { FORMASI, URUTAN_SUBTES } from '../skd.js';
+import { FORMASI, SUBTES, URUTAN_SUBTES } from '../skd.js';
+import { JUMLAH_BANK } from '../bank.js';
 import { h } from '../util.js';
 
 const luar = (url, teks) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, teks);
@@ -11,52 +12,49 @@ const JADWAL = [
   ['Pengumuman hasil SKD', '1–7 Maret 2027'],
   ['SKB dengan CAT', '30 Maret – 6 April 2027'],
 ];
-/** @type {[tombol: string[], arti: string, pisah?: string][]} */
-const PINTASAN = [
-  [['A', 'E'], 'memilih jawaban A sampai E (atau 1 sampai 5)', '–'],
-  [['Enter'], 'simpan dan lanjutkan; pada latihan: periksa, lalu lanjut'],
-  [['L'], 'lewatkan soal ini (ujian)'],
-  [['R'], 'tandai ragu-ragu (ujian)'],
-  [['←', '→'], 'soal sebelumnya atau berikutnya (ujian)', ' '],
-];
 
 export function tampilInfo() {
   return {
-    judul: 'Aturan dan sumber',
-    el: h('div', { class: 'halaman sempit' },
-      h('h1', {}, 'Aturan SKD CPNS 2026'),
-      h('p', {}, 'Lolosin adalah simulasi latihan, bukan aplikasi resmi BKN atau pemerintah. Angka di halaman ini diperiksa pada 24 Desember 2026. Pengumuman resmi instansi yang Anda lamar selalu lebih berwenang.'),
-      h('section', { class: 'bagian' }, h('h2', {}, 'Soal, waktu, dan nilai'),
+    judul: 'Tentang tes SKD',
+    el: h('div', { class: 'halaman' },
+      h('h1', {}, 'Tentang tes SKD'),
+      h('p', { class: 'pengantar' }, 'SKD adalah tes pertama dalam seleksi CPNS. Tesnya dikerjakan di komputer dan nilainya langsung keluar.'),
+      h('section', { class: 'bagian' }, h('h2', {}, 'Isi tes'),
         h('ul', {},
-          h('li', {}, '110 soal: TWK 30, TIU 35, dan TKP 45.'),
-          h('li', {}, 'Waktu 100 menit. Penyandang disabilitas sensorik netra yang melamar kebutuhan khusus disabilitas mendapat 130 menit.'),
-          h('li', {}, 'TWK dan TIU: benar 5, salah atau kosong 0. TKP: 1 sampai 5 menurut pilihan, kosong 0.'),
-          h('li', {}, 'Nilai tertinggi 550: TWK 150, TIU 175, TKP 225.'),
-          h('li', {}, 'Yang lanjut ke SKB paling banyak tiga kali jumlah kebutuhan jabatan, diambil dari peringkat peserta yang memenuhi ambang batas.')),
-        h('p', { class: 'redup' }, 'Pembagian soal per subtopik di Lolosin adalah perkiraan sendiri karena keputusan menteri hanya menetapkan jumlah per subtes.')),
-      h('section', { class: 'bagian' }, h('h2', {}, 'Nilai ambang batas'),
+          URUTAN_SUBTES.map((s) => h('li', {}, h('b', {}, `${SUBTES[s].awam} (${s}), ${SUBTES[s].jumlah} soal. `), `${SUBTES[s].uraian}.`)),
+          h('li', {}, 'Semuanya 110 soal dalam 100 menit. Penyandang disabilitas sensorik netra yang melamar formasi khusus disabilitas mendapat 130 menit.'),
+          h('li', {}, 'TWK dan TIU: benar 5 poin, salah atau kosong 0. TKP: 1 sampai 5 poin menurut pilihan, kosong 0. Tidak ada nilai minus.'))),
+      h('section', { class: 'bagian' }, h('h2', {}, 'Nilai minimal supaya lolos'),
+        h('p', {}, 'Disebut juga nilai ambang batas atau passing grade. Setelah lolos, peserta masih diperingkat: yang lanjut ke tahap berikutnya paling banyak tiga kali jumlah formasi.'),
         h('div', { class: 'gulir' }, h('table', {},
-          h('thead', {}, h('tr', {}, h('th', {}, 'Jenis kebutuhan'), URUTAN_SUBTES.map((s) => h('th', { class: 'angka' }, s)), h('th', { class: 'angka' }, 'Kumulatif'))),
+          h('thead', {}, h('tr', {}, h('th', {}, 'Jenis formasi'), URUTAN_SUBTES.map((s) => h('th', { class: 'angka' }, s)), h('th', { class: 'angka' }, 'Jumlah'))),
           h('tbody', {}, Object.values(FORMASI).map((f) => h('tr', {}, h('td', {}, f.nama),
             f.ambang
               ? [...URUTAN_SUBTES, 'total'].map((k) => h('td', { class: 'angka' }, f.ambang[k] ? String(f.ambang[k]) : '–'))
               : h('td', { colspan: '4' }, 'Tidak ada angka tetap')))))),
-        h('p', { class: 'redup' }, 'Tanda – berarti tidak diatur tersendiri untuk jenis kebutuhan itu.')),
+        h('p', { class: 'kecil redup' }, 'Tanda – berarti tidak diatur tersendiri untuk formasi itu.')),
       h('section', { class: 'bagian' }, h('h2', {}, 'Jadwal'),
-        h('table', {}, h('tbody', {}, JADWAL.map(([a, b]) => h('tr', {}, h('th', { scope: 'row' }, a), h('td', {}, b)))))),
-      h('section', { class: 'bagian' }, h('h2', {}, 'Pintasan papan ketik'),
-        h('ul', {}, PINTASAN.map(([k, arti, pisah]) => h('li', {}, k.flatMap((x, i) => [i ? pisah : '', h('kbd', {}, x)]), ` ${arti}`)))),
-      h('section', { class: 'bagian' }, h('h2', {}, 'Data Anda'),
-        h('p', {}, 'Tidak ada akun, iklan, atau pelacak. Jawaban, nilai, dan catatan disimpan di peramban ini. Hanya bila Anda meminta analisis AI, ringkasan angka hasil tes beserta jenis kebutuhan dan jumlah hari menuju SKD dikirim ke server Lolosin dan diproses Cloudflare Workers AI, tanpa nama dan tanpa jawaban Anda.'),
-        h('p', {}, 'Isi permintaan analisis tidak dicatat di server. ', h('a', { href: '#/pengaturan' }, 'Matikan analisis AI atau hapus data'))),
-      h('section', { class: 'bagian' }, h('h2', {}, 'Sumber'),
+        h('ul', {}, JADWAL.map(([a, b]) => h('li', {}, h('b', {}, `${a}: `), b)))),
+      h('section', { class: 'bagian' }, h('h2', {}, 'Pada hari tes'),
         h('ul', {},
-          h('li', {}, luar(KEPMEN, 'KepmenPANRB 674/2026'), ': komposisi, waktu, penilaian, ambang batas, dan kisi-kisi.'),
+          h('li', {}, 'Datang paling lambat 60 menit sebelum jadwal. Peserta yang terlambat dinyatakan gugur.'),
+          h('li', {}, 'Bawa KTP dan kartu peserta ujian.'),
+          h('li', {}, 'Pakai baju rapi dan sepatu. Kaos, celana jin, dan sandal tidak boleh.'),
+          h('li', {}, 'HP, jam tangan, kalkulator, dan catatan tidak boleh dibawa masuk. Hanya pensil kayu yang boleh.'),
+          h('li', {}, 'Instansi bisa menambah aturan. Baca pengumuman instansi yang Anda lamar.'))),
+      h('section', { class: 'bagian' }, h('h2', {}, 'Data Anda di Lolosin'),
+        h('p', {}, 'Tidak ada akun, iklan, atau pelacak. Jawaban, nilai, dan catatan hanya disimpan di perangkat ini. Hanya bila Anda menekan "Minta saran AI", angka hasil tes dikirim ke server Lolosin untuk diproses, tanpa nama dan tanpa jawaban Anda. Isinya tidak dicatat di server.')),
+      h('section', { class: 'bagian' }, h('h2', {}, 'Dari mana soalnya?'),
+        h('p', {}, `Ada ${JUMLAH_BANK.toLocaleString('id-ID')} soal, disusun sendiri mengikuti kisi-kisi resmi 2026 serta pola dan topik yang diceritakan peserta tes tahun-tahun sebelumnya. Ini bukan bocoran dan bukan salinan soal asli. Pembagian soal per topik adalah perkiraan sendiri karena keputusan menteri hanya menetapkan jumlah per bagian.`),
+        h('p', {}, 'Menemukan soal yang keliru? Tekan "Salin soal" di pembahasan; nomor soalnya ikut tersalin sehingga mudah dilaporkan atau didiskusikan.')),
+      h('section', { class: 'bagian' }, h('h2', {}, 'Sumber'),
+        h('p', {}, 'Lolosin adalah simulasi latihan, bukan aplikasi resmi BKN atau pemerintah. Angka di halaman ini diperiksa pada 24 Desember 2026. Pengumuman resmi instansi selalu lebih berwenang.'),
+        h('ul', {},
+          h('li', {}, luar(KEPMEN, 'KepmenPANRB 674/2026'), ': isi tes, waktu, penilaian, nilai minimal, dan kisi-kisi.'),
           h('li', {}, luar('https://www.bkn.go.id/prof-zudan-bkn-bersama-panselnas-perpanjang-pendaftaran-seleksi-cpns-hingga-27-desember-2026-tampung-animo-pelamar-dan-kebutuhan-instansi/', 'Siaran BKN 21 Desember 2026'), ': perpanjangan pendaftaran.'),
           h('li', {}, luar('https://rekrutmen.mahkamahagung.go.id/cpns2026', 'Rekrutmen CPNS Mahkamah Agung'), ': jadwal seleksi.'),
           h('li', {}, luar('https://www.bkn.go.id/wp-content/uploads/2024/08/Peraturan-BKN-Nomor-5-Tahun-2024-tentang-Pedoman-CAT.pdf', 'Peraturan BKN 5/2024'), ': tata tertib tes.'),
-          h('li', {}, luar('https://cat.bkn.go.id/faq', 'Tanya jawab CAT BKN'), '.')),
-        h('p', {}, 'Soal keliru atau pembahasan yang kurang tepat? Pakai tombol "Salin soal dan kunci" di pembahasan untuk mendiskusikannya; nomor soalnya ikut tersalin.')),
+          h('li', {}, luar('https://cat.bkn.go.id/faq', 'Tanya jawab CAT BKN'), '.'))),
       h('p', { class: 'kecil redup' }, 'Huruf Atkinson Hyperlegible Next dari Braille Institute, lisensi ', h('a', { href: '/huruf/LISENSI-OFL.txt' }, 'SIL OFL 1.1'), '.')),
   };
 }

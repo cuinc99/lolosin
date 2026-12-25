@@ -132,10 +132,10 @@ Peringkat, jumlah unduhan, dan ulasan dibaca di halaman Google Play Indonesia pa
 | Keluhan atau celah | Jawaban Lolosin |
 |---|---|
 | Harus daftar, bayar, atau menonton iklan | tanpa akun, tanpa iklan; data hanya di peramban |
-| Kunci salah dan pembahasan tipis | setiap soal punya pembahasan; TWK dan TIU dijawab ulang tanpa melihat kunci; tombol "Salin soal dan kunci" menyalin soal beserta nomornya untuk didiskusikan |
+| Kunci salah dan pembahasan tipis | setiap soal punya pembahasan; TWK dan TIU dijawab ulang tanpa melihat kunci; tombol "Salin soal" menyalin soal beserta nomornya untuk didiskusikan |
 | Soal tidak sesuai kisi-kisi terbaru | subtopik persis Lampiran I KepmenPANRB 674/2026 |
-| Nilai keluar, lalu tidak tahu harus belajar apa | analisa per subtopik dan waktu, rencana harian sampai tanggal SKD, Catatan Belajar yang bisa dicentang |
-| Analisa AI bisa salah atau mati | analisa berbasis aturan selalu ada; pengguna diberi tahu mana yang dipakai |
+| Nilai keluar, lalu tidak tahu harus belajar apa | halaman nilai menunjuk paling banyak tiga topik untuk dipelajari dulu, lengkap dengan materi dan latihannya |
+| Analisa AI bisa salah atau mati | topik yang perlu dipelajari dihitung dari nilai, tanpa AI; saran AI hanya tambahan yang diminta dengan satu tombol |
 | Tampilan tidak nyaman di layar tertentu | tata letak ponsel, tablet, dan desktop; bisa luring |
 | Ketentuan disabilitas jarang disebut | pilihan 130 menit untuk disabilitas sensorik netra |
 
@@ -156,8 +156,9 @@ Layar ujian terdiri atas tiga bagian:
 Perbedaan yang disengaja di Lolosin:
 
 - Tidak ada logo, lambang, atau nama BKN, dan selalu tertulis bahwa ini bukan aplikasi resmi.
-- "Selesai Ujian" bisa dipakai kapan saja dengan peringatan jumlah soal kosong. Perilaku asli tersedia lewat pilihan "Mode ketat CAT".
-- Ada tanda ragu-ragu, sesuai permintaan, serta kertas buram, lompat subtes, dan saringan nomor. Mode ketat menyembunyikan semuanya.
+- "Selesai Ujian" bisa dipakai kapan saja, dengan peringatan jumlah soal yang masih kosong.
+- Pilihan yang belum disimpan tidak hilang diam-diam: aplikasi bertanya dulu sebelum pindah soal.
+- Tanda ragu-ragu, kertas buram, lompat subtes, saringan nomor, dan mode ketat dihapus pada 26 Desember 2026 supaya layarnya sederhana. Tata letaknya kini lebih dekat ke CAT, yang juga tidak punya alat itu.
 
 ### Tata tertib
 
@@ -172,7 +173,22 @@ Sumber: [Peraturan BKN 5/2024](https://www.bkn.go.id/wp-content/uploads/2024/08/
 
 Ketentuan khusus SKD CPNS 2026 dari instansi bisa menambah aturan. BKN menyebut CAT 2026 diperkuat pengenalan wajah dan live score ([BKN](https://www.bkn.go.id/pemerintah-matangkan-kesiapan-seleksi-casn-2026-2027-prof-zudan-portal-bkn-sudah-dibuka-dan-pppk-bisa-ikut-daftar-cpns/), Terverifikasi).
 
-## 5. Workers AI
+## 5. Pola soal dari tes tahun-tahun sebelumnya
+
+Dikumpulkan 26 Desember 2026 untuk soal paket 4–20: laporan peserta (field report) di blog, Kaskus, Reddit, Quora, X, TikTok, dan YouTube, pembahasan soal, serta kisi-kisi. X, TikTok, dan sebagian Reddit hanya terbaca lewat rangkuman pihak lain. Label untuk seluruh bagian ini: **Dilaporkan**. Tidak ada kumpulan resmi soal SKD yang pernah keluar.
+
+Yang diambil hanya topik, tipe soal, dan tingkat kesulitannya. Setiap soal di Lolosin ditulis baru. Soal situs lain dilindungi hak cipta, dan tata tertib BKN melarang penyebaran soal tes.
+
+| Bagian | Yang berulang dilaporkan | Contoh sumber |
+|---|---|---|
+| Silogisme | dua premis, "semua / sebagian / tidak ada", sering dengan nama orang; jebakannya membalik premis | [FR hari ke-3, 2024](https://www.youtube.com/watch?v=9llmbxfbzrc) |
+| Analitis | duduk melingkar atau berjajar, antrean, rute antardesa, jadwal bersyarat, pembagian kelompok | [pembahasan 2024](https://www.youtube.com/watch?v=2SWIHyN5YIU), [klikpendidikan 2024](https://www.klikpendidikan.id/cpns-pppk/35813694868/soal-tiu-penalaran-analitis-menentukan-posisi-duduk-adalah-soal-yang-sering-keluar-di-skd-cpns-dan-kedinasan-ternyata-begini-soalnya-yuk-kerjakan) |
+| Induktif | baru pada kisi-kisi 2026, jadi belum ada laporan peserta | [CPNS Daily](https://cpnsdaily.id/materi/tiu/penalaran-induktif) |
+| Numerik | hitung campuran pecahan, desimal, dan akar; deret bertingkat dan berselang-seling; perbandingan dengan satuan berbeda; kecepatan, pekerja, untung-rugi | [pengalaman SKD 2019](https://toldbyfrizka.wordpress.com/2020/02/18/pengalaman-ikut-tes-skd-cpns-2019-tips/), [FR perbandingan 2021](https://www.youtube.com/watch?v=va3NRC7vizk) |
+| TKP | cerita panjang dengan lima opsi yang semuanya terdengar baik; warga marah, difabel di loket, aplikasi baru, hoaks, rekan lintas suku | [Kaskus, SKD 2018](https://www.kaskus.co.id/thread/60f14e94b1f3ba1b5850c57f), [AyoJakarta 2024](https://www.ayojakarta.com/nasional/0316364/bocoran-fr-skd-cpns-2024-cek-rangkuman-field-report-hari-kedua-dan-ketiga-jangan-sampai-salah-belajar), [FR 2021](https://www.artwino.my.id/2021/09/bocoran-fr-skd-cat-cpns-2021.html) |
+| TWK | penerapan nilai pada kasus sehari-hari lebih banyak daripada hafalan; isi UUD 1945, lembaga negara, tokoh, dan kalimat efektif tetap keluar | [Ma'soem University](https://masoemuniversity.ac.id/artikel/twk-tiu-atau-tkp-mana-yang-paling-susah-di-tes-skd-cpns-ini-jawabannya-berdasarkan-data/), [ASN Institute](https://www.asninstitute.id/cpns/materi-twk-uud-1945-cpns/) |
+
+## 6. Workers AI
 
 Sumber: dokumentasi Cloudflare, dibuka 24 Desember 2026. Label: Terverifikasi, kecuali disebut lain.
 
@@ -187,10 +203,10 @@ Sumber: dokumentasi Cloudflare, dibuka 24 Desember 2026. Label: Terverifikasi, k
 - Workers AI tidak menyimpan masukan dan keluaran untuk inferensi biasa dan tidak memakainya untuk pelatihan ([penggunaan data](https://developers.cloudflare.com/workers-ai/platform/data-usage/)).
 - Mutu bahasa Indonesia ketiga model pada tugas ini: Tidak diketahui, belum diuji.
 
-## 6. Yang belum terjawab
+## 7. Yang belum terjawab
 
 - Tampilan CAT BKN tahun 2026 yang sebenarnya.
 - Jumlah soal per subtopik pada SKD asli.
 - Teks asli Surat BKN 9002/2026 dan PermenPANRB 18/2026.
 - Apakah Peraturan BKN 5/2024 sudah diubah untuk seleksi 2026. FAQ BKN yang dibuka hari ini masih sejalan dengan isinya.
-- Apakah revisi UU ASN, UU 23/2019, dan UU Pemerintahan Daerah yang sedang diusulkan akan disahkan sebelum SKD. Tujuh soal TWK bergantung pada bunyi undang-undang sekarang (nomornya di README.md).
+- Apakah revisi UU ASN, UU 23/2019, dan UU Pemerintahan Daerah yang sedang diusulkan akan disahkan sebelum SKD. Soal TWK yang merujuk undang-undang itu perlu diperiksa ulang (lihat README.md).

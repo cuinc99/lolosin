@@ -55,7 +55,7 @@ function isiSel(sel, dx = 0, dy = 0) {
   const kotak = `<rect x="1" y="1" width="62" height="62" rx="3" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"/>`;
   const dalam =
     sel === '?'
-      ? '<text x="32" y="43" font-size="30" font-weight="700" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">?</text>'
+      ? '<text x="32" y="43" font-size="30" font-weight="700" text-anchor="middle" fill="currentColor">?</text>'
       : sel.map((b) => BENTUK[b.j](b)).join('');
   return `<g transform="translate(${dx} ${dy})">${kotak}${dalam}</g>`;
 }
@@ -64,7 +64,7 @@ const bungkus = (lebar, tinggi, dalam) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lebar} ${tinggi}">${dalam}</svg>`;
 
 const huruf = (x, y, t) =>
-  `<text x="${x}" y="${y}" font-size="22" font-weight="700" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">${t}</text>`;
+  `<text x="${x}" y="${y}" font-size="22" font-weight="700" text-anchor="middle" fill="currentColor">${t}</text>`;
 
 /** SVG (teks) untuk pokok soal. */
 export function svgPokok({ bentuk, sel }) {

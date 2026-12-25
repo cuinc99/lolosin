@@ -1,23 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { peta, buatRiwayat, salahSatu, GudangTiruan, MULAI } from './bantu.js';
-import { bukaSimpanan, dataBawaan, rapikan, keBerkas, dariBerkas, gabung, KUNCI_SIMPANAN } from '../public/js/simpanan.js';
-import { analisaAturan } from '../public/js/analisa.js';
+import { buatRiwayat, salahSatu, GudangTiruan, MULAI } from './bantu.js';
+import { bukaSimpanan, dataBawaan, rapikan, rapikanSesi, keBerkas, dariBerkas, gabung, pakaiCadangan, KUNCI_SIMPANAN, POLA_ID } from '../public/js/simpanan.js';
+import { SEMUA_PAKET, soalPaket } from '../public/js/bank.js';
 import { buatSesi } from '../public/js/ujian.js';
+
+const SARAN = { model: 'tiruan', ringkasan: 'Dekat dengan ambang.', kekuatan: ['Bahasa'], kelemahan: ['Deret'], waktu: 'Cukup.', fokus: [{ s: 'deret', saran: 'Latih selisih.' }] };
 
 function dataIsi() {
   const d = dataBawaan();
-  const riwayat = { ...buatRiwayat({ jawab: salahSatu }), pindah: 3 };
+  const riwayat = buatRiwayat({ jawab: salahSatu });
   d.profil.nama = 'Peserta Uji';
   d.profil.formasi = 'papua';
-  d.profil.target = 420;
-  d.setelan.fokus = false;
   d.setelan.tema = 'gelap';
   d.riwayat.push(riwayat);
-  d.catatan.push({
-    id: 'cat1', percobaan: riwayat.id, dibuat: MULAI, judul: 'Paket 1', centang: { 'h0-1': true }, tulisan: 'rumus',
-    analisa: analisaAturan({ riwayat, peta, lalu: [], hariIni: '2026-12-24', tanggalSkd: '2027-02-02' }),
-  });
+  d.catatan.push({ id: 'cat1', percobaan: riwayat.id, dibuat: MULAI, judul: 'Paket 1', tulisan: 'rumus', ai: SARAN });
   d.latihan.push({ t: '2026-12-24', s: { deret: [2, 5, 10, 80] } });
   d.ulang['P1-TWK-01'] = { kotak: 1, jatuh: '2026-12-25', salah: 1 };
   d.tampil['P1-TWK-01'] = 1;
@@ -55,16 +52,32 @@ test('bentuk yang aneh tidak menjatuhkan aplikasi', () => {
   assert.deepEqual(d.setelan, dataBawaan().setelan);
 });
 
-test('target nilai hanya menerima bilangan bulat 1 sampai 550', () => {
-  const target = (x) => rapikan({ profil: { target: x } }).data.profil.target;
-  assert.deepEqual([1, 420, 550].map(target), [1, 420, 550]);
-  assert.deepEqual([0, 551, 400.5, '420', null, undefined, NaN].map(target), Array(7).fill(null));
+test('data versi lama tetap terbaca, isinya yang tidak dipakai lagi dibuang', () => {
+  const baru = murni(dataIsi());
+  const lama = murni(baru);
+  Object.assign(lama.profil, { target: 420 });
+  Object.assign(lama.setelan, { ai: true, ketat: false, fokus: true, urutan: 'acak' });
+  Object.assign(lama.riwayat[0], { ragu: [3], pindah: 2 });
+  lama.riwayat.push({ ...murni(baru.riwayat[0]), id: 'acaklama', jenis: 'acak', paket: null, selesai: baru.riwayat[0].selesai + 1 });
+  const [c] = lama.catatan;
+  delete c.ai;
+  Object.assign(c, { centang: { 'h0-1': true }, analisa: { sumber: 'ai', ai: SARAN, subtopik: [], rencana: [{ tanggal: '2026-12-25', tugas: [] }] } });
+  const { data, dibuang } = rapikan(lama);
+  assert.equal(dibuang, 0);
+  assert.equal(data.riwayat[1].jenis, 'acak');
+  data.riwayat.pop();
+  assert.deepEqual(murni(data), baru, 'tulisan dan saran AI terbawa, analisis lama tidak');
 });
 
-test('riwayat dari versi lama tidak punya catatan pindah layar', () => {
-  const { pindah, ...lama } = murni(dataIsi()).riwayat[0];
-  assert.equal(pindah, 3);
-  assert.equal(rapikan({ riwayat: [lama] }).data.riwayat[0].pindah, null);
+test('sesi ujian versi lama tetap bisa dilanjutkan', () => {
+  const s = buatSesi({ jenis: 'paket', paket: 1, soal: soalPaket(1), formasi: 'umum', sekarang: MULAI });
+  const lama = { ...murni(s), ragu: s.soal.map(() => false), buram: s.soal.map(() => 'coretan'), pindah: 2 };
+  assert.deepEqual(rapikanSesi(lama), s);
+});
+
+test('pola id menerima tepat 2.200 soal di bank', () => {
+  assert.ok(SEMUA_PAKET.flatMap(soalPaket).every((id) => POLA_ID.test(id)));
+  for (const id of ['P0-TWK-01', 'P21-TWK-01', 'P01-TWK-01', 'P4-TWK-00', 'P4-TWK-31', 'P4-TIU-36', 'P4-TKP-46', 'P4-TKP-45x', '__proto__']) assert.doesNotMatch(id, POLA_ID);
 });
 
 test('bagian yang rusak dibuang, bagian yang sah dipertahankan', () => {
@@ -86,11 +99,10 @@ test('bagian yang rusak dibuang, bagian yang sah dipertahankan', () => {
   assert.equal(dibuang, 9);
 });
 
-test('catatan dengan analisa rusak tetap menyimpan tulisan pengguna', () => {
+test('catatan dengan saran AI rusak tetap menyimpan tulisan pengguna; catatan kosong dibuang', () => {
   const [c] = murni(dataIsi()).catatan;
-  const rusak = [{ ...c, analisa: { subtopik: 1 } }, { ...c, id: 'c2', analisa: { ...c.analisa, rencana: [{ tanggal: '2026-12-25', tugas: [null] }] } }];
-  const { data } = rapikan({ catatan: rusak });
-  assert.deepEqual(data.catatan.map((x) => [x.analisa, x.tulisan]), [[null, 'rumus'], [null, 'rumus']]);
+  const { data } = rapikan({ catatan: [{ ...c, ai: { ringkasan: 5 } }, { ...c, id: 'c2', ai: 'x' }, { ...c, id: 'c3', ai: null, tulisan: '  ' }] });
+  assert.deepEqual(data.catatan.map((x) => [x.id, x.ai, x.tulisan]), [['cat1', null, 'rumus'], ['c2', null, 'rumus']]);
 });
 
 test('kunci berbahaya dari berkas tidak mencemari prototipe', () => {
@@ -108,10 +120,10 @@ test('ekspor lalu impor menghasilkan data yang sama', () => {
 });
 
 test('berkas yang salah ditolak dengan pesan yang jelas', () => {
-  assert.throws(() => dariBerkas('bukan json'), /bukan JSON yang utuh/);
-  assert.throws(() => dariBerkas(keBerkas(dataIsi()).slice(0, -40)), /bukan JSON yang utuh/);
-  assert.throws(() => dariBerkas('{"aplikasi":"lain","data":{}}'), /bukan hasil ekspor Lolosin/);
-  assert.throws(() => dariBerkas('null'), /bukan hasil ekspor Lolosin/);
+  assert.throws(() => dariBerkas('bukan json'), /tidak bisa dibaca/);
+  assert.throws(() => dariBerkas(keBerkas(dataIsi()).slice(0, -40)), /tidak bisa dibaca/);
+  assert.throws(() => dariBerkas('{"aplikasi":"lain","data":{}}'), /bukan cadangan Lolosin/);
+  assert.throws(() => dariBerkas('null'), /bukan cadangan Lolosin/);
   assert.throws(() => dariBerkas('x'.repeat(6e6 + 1)), /terlalu besar/);
 });
 
@@ -138,7 +150,7 @@ test('penyimpanan penuh: dilaporkan, dan sesi ujian tetap terbaca dari memori', 
   const s = bukaSimpanan(g, (m) => lapor.push(m));
   g.penuh = true;
   assert.equal(s.simpan(), false);
-  const sesi = buatSesi({ jenis: 'kilat', soal: [{ id: 'P1-TWK-01' }], formasi: 'umum', skala: 0.2, sekarang: MULAI });
+  const sesi = buatSesi({ jenis: 'kilat', soal: ['P1-TWK-01'], formasi: 'umum', skala: 0.2, sekarang: MULAI });
   assert.equal(s.simpanUjian(sesi), false);
   assert.equal(s.bacaUjian().id, sesi.id);
   assert.deepEqual(lapor, ['penuh', 'penuh']);
@@ -147,12 +159,43 @@ test('penyimpanan penuh: dilaporkan, dan sesi ujian tetap terbaca dari memori', 
   assert.equal(bukaSimpanan(g).bacaUjian().id, sesi.id);
 });
 
+test('nilai yang tidak muat disimpan tidak membuang sesi ujiannya', () => {
+  const g = new GudangTiruan();
+  const s = bukaSimpanan(g);
+  const sesi = buatSesi({ jenis: 'kilat', soal: ['P1-TWK-01'], formasi: 'umum', skala: 0.2, sekarang: MULAI });
+  s.simpan();
+  s.simpanUjian(sesi);
+  const terpakai = [...g.isi].reduce((n, [k, v]) => n + k.length + v.length, 0);
+  s.data = dataIsi();
+  g.batas = terpakai;
+  s.tutupUjian(sesi);
+  assert.equal(bukaSimpanan(g).bacaUjian()?.id, sesi.id, 'sesi masih ada setelah halaman dimuat ulang');
+  assert.equal(s.data.riwayat.length, 1, 'nilainya tetap terlihat di tab ini');
+  // Pas bila sesinya dihapus: nilai tersimpan dan sesi hilang.
+  g.batas = KUNCI_SIMPANAN.data.length + JSON.stringify(s.data).length;
+  s.tutupUjian(sesi);
+  assert.equal(bukaSimpanan(g).data.riwayat.length, 1);
+  assert.equal(bukaSimpanan(g).bacaUjian(), null);
+});
+
+test('cadangan dipakai seutuhnya hanya di perangkat yang kosong', () => {
+  const cadangan = dataIsi();
+  const baru = dataBawaan();
+  baru.profil.formasi = 'papua';
+  assert.equal(pakaiCadangan(baru, cadangan), cadangan);
+  baru.ulang['P1-TWK-02'] = { ...cadangan.ulang['P1-TWK-01'] };
+  const g = pakaiCadangan(baru, cadangan);
+  assert.equal(g.profil.formasi, 'papua');
+  assert.deepEqual(Object.keys(g.ulang).sort(), ['P1-TWK-01', 'P1-TWK-02']);
+  assert.equal(g.riwayat.length, 1);
+});
+
 test('peramban tanpa penyimpanan tetap bisa dipakai selama tab terbuka', () => {
   const lapor = [];
   const s = bukaSimpanan(null, (m) => lapor.push(m));
   assert.equal(s.tetap, false);
   assert.deepEqual(lapor, ['tidak-ada']);
-  const sesi = buatSesi({ jenis: 'kilat', soal: [{ id: 'P2-TIU-35' }], formasi: 'umum', sekarang: MULAI });
+  const sesi = buatSesi({ jenis: 'kilat', soal: ['P2-TIU-35'], formasi: 'umum', sekarang: MULAI });
   s.simpanUjian(sesi);
   assert.equal(s.bacaUjian().id, sesi.id);
   s.hapusUjian();
@@ -164,7 +207,7 @@ test('menghapus semua data membersihkan seluruh kunci Lolosin', () => {
   const s = bukaSimpanan(g);
   s.data = dataIsi();
   s.simpan();
-  s.simpanUjian(buatSesi({ jenis: 'kilat', soal: [{ id: 'P1-TWK-01' }], formasi: 'umum', sekarang: MULAI }));
+  s.simpanUjian(buatSesi({ jenis: 'kilat', soal: ['P1-TWK-01'], formasi: 'umum', sekarang: MULAI }));
   g.setItem('milik-lain', '1');
   s.kosongkan();
   assert.deepEqual([...g.isi.keys()], ['milik-lain']);
@@ -175,7 +218,7 @@ test('riwayat dibatasi 150 dan catatan 60, yang terbaru dipertahankan', () => {
   const [r] = murni(dataIsi()).riwayat;
   const { data } = rapikan({
     riwayat: Array.from({ length: 200 }, (_, i) => ({ ...r, id: `r${i}`, selesai: r.selesai + i })),
-    catatan: Array.from({ length: 70 }, (_, i) => ({ id: `c${i}`, dibuat: MULAI + i, judul: `Catatan ${i}` })),
+    catatan: Array.from({ length: 70 }, (_, i) => ({ id: `c${i}`, dibuat: MULAI + i, judul: `Catatan ${i}`, tulisan: 'isi' })),
   });
   assert.equal(data.riwayat.length, 150);
   assert.equal(data.riwayat.at(-1).id, 'r199');
@@ -183,14 +226,8 @@ test('riwayat dibatasi 150 dan catatan 60, yang terbaru dipertahankan', () => {
   assert.equal(data.catatan[0].id, 'c10');
 });
 
-test('analisis AI mati sampai pengguna menyalakannya', () => {
-  assert.equal(dataBawaan().setelan.ai, false);
-  assert.equal(rapikan({}).data.setelan.ai, false);
-  assert.equal(rapikan({ setelan: { ai: true } }).data.setelan.ai, true);
-});
-
 test('di atas batas, catatan bertulisan tidak dibuang lebih dulu', () => {
-  const catatan = Array.from({ length: 62 }, (_, i) => ({ id: `c${i}`, dibuat: i + 1, judul: 'Paket 1', tulisan: i === 0 ? 'rumus deret' : '' }));
+  const catatan = Array.from({ length: 62 }, (_, i) => ({ id: `c${i}`, dibuat: i + 1, judul: 'Paket 1', ai: SARAN, tulisan: i === 0 ? 'rumus deret' : '' }));
   const hasil = rapikan({ catatan }).data.catatan.map((c) => c.id);
   assert.equal(hasil.length, 60);
   assert.ok(hasil.includes('c0'));

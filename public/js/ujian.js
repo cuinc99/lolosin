@@ -1,12 +1,12 @@
 // Keadaan satu sesi ujian. Fungsi murni, tanpa DOM, supaya mudah diuji.
 import { idBaru } from './util.js';
-import { menitUjian, URUTAN_SUBTES } from './skd.js';
+import { menitUjian, uraiId, URUTAN_SUBTES } from './skd.js';
 
-export const MAKS_BURAM = 2000; // huruf per soal di kertas buram
-
-/** @returns {Sesi} */
-export function buatSesi({ jenis, paket = null, soal, formasi, netra = false, ketat = false, fokus = false, nama = '', skala = 1, sekarang = Date.now() }) {
-  const n = soal.length;
+/**
+ * @param {{ jenis: JenisTes, paket?: number|null, soal: string[], formasi: string, netra?: boolean, nama?: string, skala?: number, sekarang?: number }} p
+ * @returns {Sesi}
+ */
+export function buatSesi({ jenis, paket = null, soal, formasi, netra = false, nama = '', skala = 1, sekarang = Date.now() }) {
   return {
     v: 1,
     id: idBaru(),
@@ -14,17 +14,12 @@ export function buatSesi({ jenis, paket = null, soal, formasi, netra = false, ke
     paket,
     formasi,
     netra,
-    ketat,
     nama,
-    nomor: String(sekarang).slice(-8),
     mulai: sekarang,
     durasi: Math.round(menitUjian(formasi, netra) * skala) * 60000,
-    soal: soal.map((s) => s.id),
-    jawaban: Array(n).fill(null),
-    detik: Array(n).fill(0),
-    ragu: Array(n).fill(false),
-    buram: Array(n).fill(''),
-    pindah: fokus ? 0 : null, // berapa kali layar ujian ditinggalkan; null bila tidak dicatat
+    soal: [...soal],
+    jawaban: Array(soal.length).fill(null),
+    detik: Array(soal.length).fill(0),
     aktif: 0,
     tab: '',
   };
@@ -37,33 +32,12 @@ export const sisaMs = (sesi, sekarang = Date.now()) =>
 /** @param {Sesi} sesi */
 export const hitungJawaban = (sesi) => {
   const dijawab = sesi.jawaban.filter((j) => j !== null).length;
-  return { dijawab, belum: sesi.jawaban.length - dijawab, ragu: sesi.ragu.filter(Boolean).length };
+  return { dijawab, belum: sesi.jawaban.length - dijawab };
 };
-
-const subtesId = (id) => id.slice(3, 6); // 'P1-TWK-01' -> 'TWK'
 
 /** @param {Sesi} sesi */
 export const kosongPerSubtes = (sesi) =>
-  Object.fromEntries(URUTAN_SUBTES.map((s) => [s, sesi.soal.filter((id, i) => subtesId(id) === s && sesi.jawaban[i] === null).length]));
-
-/** Indeks soal pertama dan terakhir tiap subtes, untuk lompat antarsubtes. @param {Sesi} sesi */
-export const rentangSubtes = (sesi) => URUTAN_SUBTES.flatMap((s) => {
-  const awal = sesi.soal.findIndex((id) => subtesId(id) === s);
-  return awal === -1 ? [] : [{ s, awal, akhir: sesi.soal.findLastIndex((id) => subtesId(id) === s) }];
-});
-
-/** @type {Record<string, [string, (sesi: Sesi, i: number) => boolean]>} */
-export const SARING_NOMOR = {
-  semua: ['Semua', () => true],
-  kosong: ['Kosong', (sesi, i) => sesi.jawaban[i] === null],
-  ragu: ['Ragu', (sesi, i) => sesi.ragu[i]],
-  terjawab: ['Terjawab', (sesi, i) => sesi.jawaban[i] !== null],
-};
-
-/** @param {Sesi} sesi */
-export function catatPindah(sesi) {
-  if (sesi.pindah !== null) sesi.pindah += 1;
-}
+  Object.fromEntries(URUTAN_SUBTES.map((s) => [s, sesi.soal.filter((id, i) => uraiId(id).subtes === s && sesi.jawaban[i] === null).length]));
 
 /** Nomor (indeks) sesudah menyimpan: soal berikutnya; dari soal terakhir ke soal kosong pertama. @param {Sesi} sesi */
 export function sesudahSimpan(sesi) {
@@ -83,7 +57,7 @@ export function catatWaktu(sesi, indeks, detik) {
 }
 
 /**
- * Mengubah sesi menjadi catatan riwayat. Kertas buram tidak ikut disimpan.
+ * Mengubah sesi menjadi catatan riwayat.
  * @param {Sesi} sesi
  * @param {Hasil} ringkas hasil penilaian
  * @returns {Riwayat}
@@ -103,8 +77,6 @@ export function tutupSesi(sesi, ringkas, sekarang = Date.now()) {
     soal: sesi.soal,
     jawaban: sesi.jawaban,
     detik: sesi.detik.map((d) => Math.round(d)),
-    ragu: sesi.ragu.flatMap((r, i) => (r ? [i] : [])),
-    pindah: sesi.pindah,
     hasil: ringkas,
   };
 }

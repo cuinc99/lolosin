@@ -53,9 +53,7 @@ export const tanggalSah = (t) =>
   typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(keUtc(t)) && tambahHari(t, 0) === t;
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 export const tulisTanggal = (t) => `${+t.slice(8, 10)} ${BULAN[+t.slice(5, 7) - 1]} ${t.slice(0, 4)}`;
-export const tulisHari = (t) => `${HARI[new Date(keUtc(t)).getUTCDay()]}, ${+t.slice(8, 10)} ${BULAN[+t.slice(5, 7) - 1].slice(0, 3)}`;
 export const tulisWaktu = (ms) => {
   const d = new Date(ms);
   return `${tulisTanggal(keTanggal(d))}, ${dua(d.getHours())}.${dua(d.getMinutes())}`;
@@ -73,7 +71,6 @@ export function tulisDurasi(detik) {
   return `${Math.floor(m / 60)} jam ${m % 60} menit`;
 }
 
-export const persen = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 export const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 export function acakUrut(larik, rng = Math.random) {
@@ -97,19 +94,20 @@ export function pesan(teks, aksi) {
 }
 
 /**
- * Dialog konfirmasi.
- * @param {{ judul: string, isi: any, ya: string, tidak?: string, bahaya?: boolean }} p
- * @returns {Promise<boolean>}
+ * Dialog dengan dua tombol. Hasilnya true (`ya`), false (`tidak`), atau null bila ditutup dengan Esc.
+ * `bahaya` (menghapus) dan `tetap` (tidak bisa diulang) memulai fokus di tombol `tidak`, supaya Enter tidak langsung menjalankannya.
+ * @param {{ judul: string, isi: any, ya: string, tidak?: string, bahaya?: boolean, tetap?: boolean }} p
+ * @returns {Promise<boolean|null>}
  */
-export function tanya({ judul, isi, ya, tidak, bahaya }) {
+export function tanya({ judul, isi, ya, tidak, bahaya, tetap }) {
   return new Promise((selesai) => {
     const d = h('dialog', { class: 'dialog', 'aria-labelledby': 'judul-dialog' },
       h('h2', { id: 'judul-dialog' }, judul),
       h('div', { class: 'dialog-isi' }, isi),
       h('div', { class: 'dialog-tombol' },
         h('button', { type: 'button', class: bahaya ? 'tombol tombol-bahaya' : 'tombol tombol-utama', onclick: () => d.close('ya') }, ya),
-        tidak && h('button', { type: 'button', class: 'tombol', onclick: () => d.close('') }, tidak)));
-    d.addEventListener('close', () => { d.remove(); selesai(d.returnValue === 'ya'); });
+        tidak && h('button', { type: 'button', class: 'tombol', autofocus: Boolean(bahaya || tetap), onclick: () => d.close('tidak') }, tidak)));
+    d.addEventListener('close', () => { d.remove(); selesai(d.returnValue ? d.returnValue === 'ya' : null); });
     document.body.append(d);
     d.showModal();
   });

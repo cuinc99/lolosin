@@ -91,6 +91,3 @@ export function cekAmbang(hasil, formasi) {
   });
   return { lolos: rincian.every((r) => r.lolos), perkiraan, rincian };
 }
-
-/** Selisih nilai total dengan target pribadi; null bila tanpa target atau bukan tes 110 soal. @param {Hasil} hasil @param {number|null} target */
-export const selisihTarget = (hasil, target) => (target && hasil.jumlah === JUMLAH_SOAL ? hasil.total - target : null);

@@ -1,34 +1,53 @@
-import { SUBTOPIK, SUBTES, URUTAN_SUBTES, URUTAN_SUBTOPIK } from './skd.js';
+// Bank soal: satu berkas JSON per paket dan subtes di public/soal/, diambil saat diperlukan saja.
+// Memilih soal cukup dengan nomor (id), jadi tidak ada isi soal yang dimuat untuk itu.
+import { JUMLAH_PAKET, SUBTES, SUBTOPIK, URUTAN_SUBTES, URUTAN_SUBTOPIK, nomorSubtopik, subtopikId, susunId, uraiId } from './skd.js';
 import { acakUrut } from './util.js';
-import p1twk from './bank/p1-twk.js';
-import p1tiu from './bank/p1-tiu.js';
-import p1figural from './bank/p1-figural.js';
-import p1tkp from './bank/p1-tkp.js';
-import p2twk from './bank/p2-twk.js';
-import p2tiu from './bank/p2-tiu.js';
-import p2figural from './bank/p2-figural.js';
-import p2tkp from './bank/p2-tkp.js';
-import p3twk from './bank/p3-twk.js';
-import p3tiu from './bank/p3-tiu.js';
-import p3figural from './bank/p3-figural.js';
-import p3tkp from './bank/p3-tkp.js';
 
-const urutSubtopik = Object.fromEntries(URUTAN_SUBTOPIK.map((s, i) => [s, i]));
-const urutSoal = (a, b) => urutSubtopik[a.subtopik] - urutSubtopik[b.subtopik] || a.id.localeCompare(b.id);
+export const SEMUA_PAKET = Array.from({ length: JUMLAH_PAKET }, (_, i) => i + 1);
+export const JUMLAH_BANK = JUMLAH_PAKET * URUTAN_SUBTES.reduce((a, s) => a + SUBTES[s].jumlah, 0);
 
-const semua = /** @type {Soal[]} */ ([p1twk, p1tiu, p1figural, p1tkp, p2twk, p2tiu, p2figural, p2tkp, p3twk, p3tiu, p3figural, p3tkp].flat());
-const bank = { semua, peta: new Map(semua.map((s) => [s.id, s])) };
+/** Id seluruh soal satu paket, urut TWK, TIU, TKP. @param {number} paket */
+export const soalPaket = (paket) =>
+  URUTAN_SUBTES.flatMap((s) => Array.from({ length: SUBTES[s].jumlah }, (_, i) => susunId(paket, s, i + 1)));
+
+const idSubtopik = (s) => SEMUA_PAKET.flatMap((p) => nomorSubtopik(s).map((n) => susunId(p, SUBTOPIK[s].subtes, n)));
+
+// ---- mengambil isi soal ----
+export const namaBerkas = (paket, subtes) => `p${String(paket).padStart(2, '0')}-${subtes.toLowerCase()}.json`;
+let ambil = async (nama) => {
+  const res = await fetch(new URL(`../soal/${nama}`, import.meta.url));
+  if (!res.ok) throw new Error(`${nama}: ${res.status}`);
+  return res.json();
+};
+/** Tes unit membaca berkasnya langsung, tanpa jaringan. */
+export const aturPengambil = (fungsi) => { ambil = fungsi; };
+
+/** @type {Map<string, Promise<Soal[]>>} */
+const tersimpan = new Map();
+function muatBerkas(paket, subtes) {
+  const nama = namaBerkas(paket, subtes);
+  if (!tersimpan.has(nama)) {
+    const janji = ambil(nama).then((isi) => isi.map((q) => ({ ...q, paket, subtes, subtopik: subtopikId(q.id) })));
+    janji.catch(() => tersimpan.delete(nama)); // koneksi putus: boleh dicoba lagi
+    tersimpan.set(nama, janji);
+  }
+  return tersimpan.get(nama);
+}
+
+/** Isi soal untuk daftar id. Melempar bila ada berkas yang gagal diambil. @param {string[]} id @returns {Promise<Map<string, Soal>>} */
+export async function muatSoal(id) {
+  const perlu = new Map(id.map((x) => {
+    const { paket, subtes } = uraiId(x);
+    return [namaBerkas(paket, subtes), [paket, subtes]];
+  }));
+  const berkas = await Promise.all([...perlu.values()].map(([p, s]) => muatBerkas(p, s)));
+  const semua = new Map(berkas.flat().map((q) => [q.id, q]));
+  return new Map(id.map((x) => [x, semua.get(x)]));
+}
+
+// ---- memilih soal ----
 /**
- * Seluruh bank soal sebagai { semua, peta }. Diimpor statis: dengan import() susulan,
- * muat ulang halaman bisa berhenti di "Memuat Lolosin…" saat ujian berlangsung.
- */
-export const muatBank = async () => bank;
-
-/** 110 soal satu paket, urut TWK, TIU, TKP. @param {Soal[]} semua @param {number} paket */
-export const soalPaket = (semua, paket) => semua.filter((s) => s.paket === paket).sort(urutSoal);
-
-/**
- * Jumlah soal per subtopik untuk tes berskala `skala` (1 = penuh, 0,2 = kilat).
+ * Jumlah soal per subtopik untuk tes berskala `skala` (0,2 = tes singkat).
  * Sisa pembulatan dibagikan acak supaya semua subtopik mendapat giliran.
  */
 export function kuota(skala, rng = Math.random) {
@@ -48,23 +67,25 @@ export function kuota(skala, rng = Math.random) {
   return hasil;
 }
 
-/** Tes acak dari seluruh bank dengan komposisi kisi-kisi. Soal yang jarang muncul didahulukan. @param {Soal[]} semua */
-export function soalAcak(semua, { skala = 1, tampil = {}, rng = Math.random } = {}) {
-  const porsi = kuota(skala, rng);
-  return URUTAN_SUBTOPIK.flatMap((s) =>
-    acakUrut(semua.filter((q) => q.subtopik === s), rng)
-      .sort((a, b) => (tampil[a.id] || 0) - (tampil[b.id] || 0))
-      .slice(0, porsi[s]));
+/**
+ * Soal yang paling jarang muncul didahulukan, lalu dari paket bernomor besar. Dengan begitu paket
+ * awal tetap segar untuk ujian simulasi, dan hanya sedikit berkas yang perlu diambil.
+ */
+function pilih(s, jumlah, tampil, rng) {
+  return acakUrut(idSubtopik(s), rng)
+    .sort((a, b) => (tampil[a] || 0) - (tampil[b] || 0) || uraiId(b).paket - uraiId(a).paket)
+    .slice(0, jumlah);
 }
 
-/**
- * Soal latihan untuk subtopik tertentu. Urutan pilihan: soal yang sudah muncul di paket yang
- * pernah dikerjakan lebih dulu, supaya paket yang belum dikerjakan tetap segar untuk simulasi.
- */
-export function soalLatihan(semua, { subtopik, jumlah, paketSelesai = [], tampil = {}, rng = Math.random }) {
-  const pilih = new Set(subtopik);
-  const segar = (q) => (paketSelesai.includes(q.paket) ? 0 : 1);
-  return acakUrut(semua.filter((q) => pilih.has(q.subtopik)), rng)
-    .sort((a, b) => segar(a) - segar(b) || (tampil[a.id] || 0) - (tampil[b.id] || 0))
-    .slice(0, jumlah);
+/** Tes singkat dengan komposisi kisi-kisi. */
+export function soalSingkat({ skala = 0.2, tampil = {}, rng = Math.random } = {}) {
+  const porsi = kuota(skala, rng);
+  return URUTAN_SUBTOPIK.flatMap((s) => pilih(s, porsi[s], tampil, rng));
+}
+
+/** Soal latihan, dibagi rata ke semua subtopik yang diminta. @param {{ subtopik: string[], jumlah: number, tampil?: Record<string, number>, rng?: () => number }} p */
+export function soalLatihan({ subtopik, jumlah, tampil = {}, rng = Math.random }) {
+  const urut = acakUrut(subtopik, rng);
+  const porsi = urut.map((_, i) => Math.floor(jumlah / urut.length) + (i < jumlah % urut.length ? 1 : 0));
+  return acakUrut(urut.flatMap((s, i) => pilih(s, porsi[i], tampil, rng)), rng);
 }

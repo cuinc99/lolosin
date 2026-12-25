@@ -1,7 +1,7 @@
 // Penyimpanan di peramban (localStorage). Semua data yang masuk, baik dari cache maupun
 // dari berkas impor, disaring lewat `rapikan` sehingga data rusak tidak menjatuhkan aplikasi.
-import { FORMASI, JADWAL, NILAI_MAKS, SUBTOPIK, URUTAN_SUBTES } from './skd.js';
-import { MAKS_BURAM } from './ujian.js';
+import { FORMASI, JADWAL, JUMLAH_PAKET, SUBTOPIK, URUTAN_SUBTES, uraiId } from './skd.js';
+import { saringAi } from './ai.js';
 import { tanggalSah, idBaru } from './util.js';
 
 const KUNCI = 'lolosin:data';
@@ -10,14 +10,14 @@ const KUNCI_RUSAK = 'lolosin:rusak';
 const MAKS_RIWAYAT = 150;
 const MAKS_LATIHAN = 300;
 const MAKS_CATATAN = 60;
-// Persis id yang ada di bank: TWK 01-30, TIU 01-35, TKP 01-45.
-export const POLA_ID = /^P[1-3]-(TWK-(0[1-9]|[12]\d|30)|TIU-(0[1-9]|[12]\d|3[0-5])|TKP-(0[1-9]|[1-3]\d|4[0-5]))$/;
+// Persis id yang ada di bank: paket 1-20, TWK 01-30, TIU 01-35, TKP 01-45.
+export const POLA_ID = /^P([1-9]|1\d|20)-(TWK-(0[1-9]|[12]\d|30)|TIU-(0[1-9]|[12]\d|3[0-5])|TKP-(0[1-9]|[1-3]\d|4[0-5]))$/;
 
 /** @returns {DataPengguna} */
 export const dataBawaan = () => ({
   versi: 1,
-  profil: { nama: '', formasi: 'umum', netra: false, tanggalSkd: JADWAL.skdMulai, target: null },
-  setelan: { tema: 'sistem', huruf: 0, ai: false, ketat: false, fokus: true },
+  profil: { nama: '', formasi: 'umum', netra: false, tanggalSkd: JADWAL.skdMulai },
+  setelan: { tema: 'sistem', huruf: 0 },
   riwayat: [],
   latihan: [],
   ulang: {},
@@ -55,10 +55,8 @@ function rapikanHasil(x) {
   };
 }
 
-const pindahSah = (x) => (bulatSah(x, 0, 9999) ? x : null);
-export const targetSah = (x) => bulatSah(x, 1, NILAI_MAKS);
 const jawabanSah = (j) => j === null || bulatSah(j, 0, 4);
-const daftarSoalSah = (soal) => soal.length > 0 && soal.length <= 330 && soal.every((id) => typeof id === 'string' && POLA_ID.test(id));
+const daftarSoalSah = (soal) => soal.length > 0 && soal.length <= 110 && new Set(soal).size === soal.length && soal.every((id) => typeof id === 'string' && POLA_ID.test(id));
 
 /** @returns {Riwayat|null} */
 function rapikanRiwayat(x) {
@@ -69,11 +67,11 @@ function rapikanRiwayat(x) {
   const jawaban = lar(o.jawaban);
   if (jawaban.length !== soal.length || !jawaban.every(jawabanSah)) return null;
   const hasil = rapikanHasil(o.hasil);
-  if (!URUTAN_SUBTES.every((s) => hasil.subtes[s].jumlah === soal.filter((q) => q.slice(3, 6) === s).length)) return null;
+  if (!URUTAN_SUBTES.every((s) => hasil.subtes[s].jumlah === soal.filter((q) => uraiId(q).subtes === s).length)) return null;
   return {
     id,
     jenis: ['paket', 'acak', 'kilat'].includes(o.jenis) ? o.jenis : 'acak',
-    paket: bulatSah(o.paket, 1, 3) ? o.paket : null,
+    paket: bulatSah(o.paket, 1, JUMLAH_PAKET) ? o.paket : null,
     formasi: Object.hasOwn(FORMASI, o.formasi) ? o.formasi : 'umum',
     netra: o.netra === true,
     mulai: o.mulai,
@@ -83,8 +81,6 @@ function rapikanRiwayat(x) {
     soal: [...soal],
     jawaban: [...jawaban],
     detik: soal.map((_, i) => angka(lar(o.detik)[i], 0, 1e5)),
-    ragu: lar(o.ragu).filter((i) => bulatSah(i, 0, soal.length - 1)),
-    pindah: pindahSah(o.pindah),
     hasil,
   };
 }
@@ -98,30 +94,18 @@ function rapikanLatihan(x) {
   return tanggalSah(o.t) && Object.keys(s).length ? { t: o.t, s } : null;
 }
 
-const POLA_KUNCI_TUGAS = /^h\d{1,3}-\d{1,2}$/;
-
-/** Analisa disimpan apa adanya selama bentuknya sah dan ukurannya wajar; tampilan merendernya sebagai teks. @returns {Catatan|null} */
+/**
+ * Catatan versi lama menyimpan analisis dan rencana harian. Yang dibawa hanya tulisan pengguna dan
+ * saran AI; analisis kini dihitung ulang dari riwayat. @returns {Catatan|null}
+ */
 function rapikanCatatan(x) {
   const o = obj(x);
   const id = idAman(o.id);
   if (!id || !Number.isFinite(o.dibuat)) return null;
-  let analisa = null;
-  if (o.analisa && typeof o.analisa === 'object') {
-    const a = obj(o.analisa);
-    const sah = Array.isArray(a.subtopik) && Array.isArray(a.rencana) && Array.isArray(a.kekuatan)
-      && Array.isArray(a.kelemahan) && Array.isArray(a.ambang) && obj(a.hasil) === a.hasil && obj(a.waktu) === a.waktu && obj(a.peluang) === a.peluang
-      && a.subtopik.every((b) => Object.hasOwn(SUBTOPIK, obj(b).s))
-      && a.rencana.every((r) => tanggalSah(obj(r).tanggal) && Array.isArray(r.tugas)
-        && r.tugas.every((t) => typeof obj(t).teks === 'string' && Number.isFinite(t.menit)))
-      && JSON.stringify(a).length < 80000;
-    if (sah) analisa = a;
-  }
-  const tulisan = teks(o.tulisan, 20000);
-  if (!analisa && !tulisan && !o.judul) return null;
-  const centang = {};
-  for (const [k, v] of Object.entries(obj(o.centang))) if (POLA_KUNCI_TUGAS.test(k) && v === true) centang[k] = true;
-  return { id, percobaan: idAman(o.percobaan), dibuat: o.dibuat, judul: teks(o.judul, 120) || 'Catatan', analisa, centang, tulisan };
+  const ai = saringAi(o.ai ?? obj(o.analisa).ai);
+  return { id, percobaan: idAman(o.percobaan), dibuat: o.dibuat, judul: teks(o.judul, 120) || 'Catatan', ai, tulisan: teks(o.tulisan, 20000) };
 }
+const berisi = (c) => Boolean(c.tulisan.trim() || c.ai);
 
 function rapikanUlang(x) {
   const hasil = {};
@@ -168,16 +152,12 @@ export function rapikan(mentah) {
   if (Object.hasOwn(FORMASI, p.formasi)) d.profil.formasi = p.formasi;
   d.profil.netra = p.netra === true;
   if (tanggalSah(p.tanggalSkd)) d.profil.tanggalSkd = p.tanggalSkd;
-  if (targetSah(p.target)) d.profil.target = p.target;
   const s = obj(o.setelan);
   if (['sistem', 'terang', 'gelap'].includes(s.tema)) d.setelan.tema = s.tema;
   if (bulatSah(s.huruf, -1, 3)) d.setelan.huruf = s.huruf;
-  d.setelan.ai = s.ai === true; // dikirim hanya bila pengguna menyetujui
-  d.setelan.ketat = s.ketat === true;
-  d.setelan.fokus = s.fokus !== false;
   d.riwayat = saring(o.riwayat, rapikanRiwayat, MAKS_RIWAYAT).sort((a, b) => a.selesai - b.selesai);
   d.latihan = saring(o.latihan, rapikanLatihan, MAKS_LATIHAN);
-  d.catatan = pangkasCatatan(saring(o.catatan, rapikanCatatan, Infinity).sort((a, b) => a.dibuat - b.dibuat));
+  d.catatan = pangkasCatatan(saring(o.catatan, rapikanCatatan, Infinity).filter(berisi).sort((a, b) => a.dibuat - b.dibuat));
   d.ulang = rapikanUlang(o.ulang);
   d.tampil = rapikanTampil(o.tampil);
   dibuang += Object.keys(obj(o.ulang)).length - Object.keys(d.ulang).length;
@@ -196,20 +176,15 @@ export function rapikanSesi(x) {
     v: 1,
     id: o.id,
     jenis: ['paket', 'acak', 'kilat'].includes(o.jenis) ? o.jenis : 'acak',
-    paket: bulatSah(o.paket, 1, 3) ? o.paket : null,
+    paket: bulatSah(o.paket, 1, JUMLAH_PAKET) ? o.paket : null,
     formasi: Object.hasOwn(FORMASI, o.formasi) ? o.formasi : 'umum',
     netra: o.netra === true,
-    ketat: o.ketat === true,
     nama: teks(o.nama, 40),
-    nomor: teks(o.nomor, 12),
     mulai: o.mulai,
     durasi: o.durasi,
     soal: [...soal],
     jawaban: [...o.jawaban],
     detik: soal.map((_, i) => angka(lar(o.detik)[i], 0, 1e5)),
-    ragu: soal.map((_, i) => lar(o.ragu)[i] === true),
-    buram: soal.map((_, i) => teks(lar(o.buram)[i], MAKS_BURAM)),
-    pindah: pindahSah(o.pindah),
     aktif: bulatSah(o.aktif, 0, n - 1) ? o.aktif : 0,
     tab: teks(o.tab, 40),
   };
@@ -220,15 +195,15 @@ export const keBerkas = (data) => JSON.stringify({ aplikasi: 'lolosin', diekspor
 
 /** Membaca berkas ekspor. Melempar Error berbahasa Indonesia bila tidak bisa dipakai. */
 export function dariBerkas(isi) {
-  if (isi.length > 6e6) throw new Error('Berkas terlalu besar. Berkas ekspor Lolosin biasanya di bawah 5 MB.');
+  if (isi.length > 6e6) throw new Error('Berkas ini terlalu besar. Berkas cadangan Lolosin biasanya di bawah 5 MB.');
   let o;
   try {
     o = JSON.parse(isi);
   } catch {
-    throw new Error('Berkas ini bukan JSON yang utuh. Pilih berkas .json hasil ekspor Lolosin.');
+    throw new Error('Berkas ini tidak bisa dibaca. Pilih berkas cadangan Lolosin yang namanya diawali "lolosin-".');
   }
   if (obj(o).aplikasi !== 'lolosin' || !o.data || typeof o.data !== 'object') {
-    throw new Error('Berkas ini bukan hasil ekspor Lolosin.');
+    throw new Error('Berkas ini bukan cadangan Lolosin. Pilih berkas yang namanya diawali "lolosin-".');
   }
   return rapikan(o.data);
 }
@@ -249,6 +224,12 @@ export function gabung(lama, baru) {
     latihan: [...lama.latihan, ...baru.latihan.filter((x) => !latihan.has(JSON.stringify(x)))].sort((a, b) => a.t.localeCompare(b.t)),
     ulang,
   }).data;
+}
+
+/** Isi cadangan ke perangkat ini. Perangkat yang masih kosong memakai cadangan seutuhnya, termasuk formasi dan tampilannya. @param {DataPengguna} lama @param {DataPengguna} baru */
+export function pakaiCadangan(lama, baru) {
+  const kosong = ![lama.riwayat, lama.catatan, lama.latihan, Object.keys(lama.ulang), Object.keys(lama.tampil)].some((x) => x.length);
+  return kosong ? baru : gabung(lama, baru);
 }
 
 // ---- simpanan ----
@@ -307,6 +288,13 @@ export function bukaSimpanan(gudang, lapor = () => {}) {
     /** @param {Sesi} sesi */
     simpanUjian: (sesi) => tulis(KUNCI_UJIAN, JSON.stringify(sesi)),
     hapusUjian: () => hapus(KUNCI_UJIAN),
+    /** Menyimpan nilai, baru menghapus sesinya. Bila nilainya tidak muat, sesi dikembalikan supaya bisa dinilai lagi. @param {Sesi} sesi */
+    tutupUjian: (sesi) => {
+      const tersimpan = s.simpan();
+      s.hapusUjian();
+      // Tempat bekas sesi bisa jadi cukup untuk nilainya.
+      if (!tersimpan && gudang && !s.simpan()) s.simpanUjian(sesi);
+    },
   };
   return s;
 }

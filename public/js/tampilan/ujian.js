@@ -1,19 +1,20 @@
-// Layar ujian. Tata letak dan perilaku mengikuti panduan CAT BKN (lihat RISET.md bagian 4).
+// Layar ujian. Tombol dan perilakunya mengikuti panduan CAT BKN (lihat RISET.md bagian 4).
 import { simpanan, TAB, pergi, gantiRute, terapkanSetelan } from '../konteks.js';
-import { muatBank } from '../bank.js';
+import { muatSoal } from '../bank.js';
 import { selesaikanTes, judulTes } from '../alur.js';
-import { sisaMs, hitungJawaban, kosongPerSubtes, rentangSubtes, SARING_NOMOR, sesudahSimpan, sesudahLewat, catatWaktu, catatPindah } from '../ujian.js';
-import { SUBTOPIK, LABEL_OPSI } from '../skd.js';
+import { sisaMs, hitungJawaban, kosongPerSubtes, sesudahSimpan, sesudahLewat, catatWaktu } from '../ujian.js';
+import { SUBTES, LABEL_OPSI } from '../skd.js';
 import { h, pesan, tanya, tulisJam } from '../util.js';
-import { pokokSoal, opsiSoal, kertasBuram } from './soal.js';
+import { pokokSoal, opsiSoal } from './soal.js';
 import { KUNCI_SIMPANAN } from '../simpanan.js';
 
 const HURUF = ['a', 'b', 'c', 'd', 'e'];
 
 export async function tampilUjian() {
-  const { peta } = await muatBank();
+  const awal = simpanan.bacaUjian();
+  const peta = awal && await muatSoal(awal.soal);
   const sesi = simpanan.bacaUjian(); // dibaca sesudah menunggu supaya tidak basi
-  if (!sesi) {
+  if (!sesi || sesi.id !== awal.id) {
     gantiRute('');
     return { el: h('p', { class: 'memuat' }, 'Tidak ada ujian yang sedang berjalan.') };
   }
@@ -21,9 +22,6 @@ export async function tampilUjian() {
   simpanan.simpanUjian(sesi);
 
   const n = sesi.soal.length;
-  const bantu = !sesi.ketat; // alat yang tidak ada di panduan CAT BKN
-  let saring = 'semua';
-  let buramBuka = false;
   let draf = null; // pilihan yang belum disimpan
   let masuk = performance.now();
   let terlihat = document.visibilityState === 'visible';
@@ -32,55 +30,33 @@ export async function tampilUjian() {
   const ingat = new Set(); // peringatan sisa waktu yang sudah diumumkan
 
   // ---- bagian yang diperbarui ----
-  const elWaktu = h('div', { class: 'cat-waktu', role: 'timer', 'aria-label': 'Sisa waktu' });
+  const elJam = h('span', { role: 'timer', 'aria-label': 'Sisa waktu' });
+  const elWaktu = h('div', { class: 'cat-waktu' }, h('small', {}, 'Sisa waktu'), elJam);
   const elUmum = h('div', { class: 'tersembunyi', 'aria-live': 'assertive' });
-  const elDijawab = h('dd', { class: 'hijau' });
-  const elBelum = h('dd', { class: 'merah' });
-  const elSelesai = h('button', { type: 'button', class: 'cat-selesai', onclick: mintaSelesai }, 'Selesai Ujian');
-  const elSoal = h('div', { class: 'cat-isi-soal' });
-  const elRagu = h('input', { type: 'checkbox', onchange: () => { sesi.ragu[sesi.aktif] = elRagu.checked; simpan(); perbarui(); } });
-  const kotak = sesi.soal.map((id, i) => h('button', { type: 'button', onclick: () => { pindah(i); tutupPanel(); } }));
-  const elPanelIsi = h('div', { class: 'cat-panel-isi', id: 'panel-nomor' });
-  const elPanel = h('nav', { class: 'cat-panel', 'aria-label': 'Nomor soal' }, elPanelIsi);
-  const elNomor = h('div', { class: 'cat-nomor' }, kotak);
-  const sakelar = h('button', { type: 'button', class: 'tombol tombol-kecil cat-sakelar', 'aria-expanded': 'true', 'aria-controls': 'panel-nomor', onclick: alihPanel }, 'Sembunyikan');
-  const rentang = rentangSubtes(sesi);
-  const lompat = rentang.map(({ s, awal, akhir }) => h('button', { type: 'button', 'aria-label': `Lompat ke ${s}, nomor ${awal + 1} sampai ${akhir + 1}`, onclick: () => { pindah(awal); tutupPanel(); } }, h('b', {}, s), `${awal + 1}–${akhir + 1}`));
-  const tombolSaring = Object.keys(SARING_NOMOR).map((k) => h('button', { type: 'button', onclick: () => { saring = k; perbarui(); } }));
-  const elNihil = h('p', { class: 'cat-legenda', role: 'status' });
-  elPanelIsi.append(
-    h('button', { type: 'button', class: 'tombol tombol-utama cat-tutup-panel', onclick: tutupPanel }, 'Kembali ke soal'),
-    ...(bantu ? [
-      h('div', { class: 'cat-lompat', role: 'group', 'aria-label': 'Lompat ke subtes' }, lompat),
-      h('div', { class: 'cat-saring', role: 'group', 'aria-label': 'Saring nomor soal' }, tombolSaring),
-      elNihil] : []),
-    elNomor,
-    h('div', { class: 'cat-panel-alat' },
-      h('button', { type: 'button', class: 'cat-bulat', 'aria-label': 'Soal sebelumnya', onclick: () => pindah(Math.max(0, sesi.aktif - 1)) }, '←'),
-      h('button', { type: 'button', class: 'cat-bulat', 'aria-label': 'Soal berikutnya', onclick: () => pindah(Math.min(n - 1, sesi.aktif + 1)) }, '→')),
-    h('p', { class: 'cat-legenda' }, `Hijau: sudah dijawab. Merah: belum.${sesi.ketat ? '' : ' Sudut kuning: ragu-ragu.'}`));
-  elPanel.append(h('div', { class: 'cat-panel-alat' }, sakelar));
+  const elPosisi = h('p', { class: 'cat-posisi' });
+  const elDijawab = h('b');
+  const elBelum = h('b');
+  const elSoal = h('div', { class: 'cat-isi' });
+  const elPanel = h('nav', { class: 'cat-panel', 'aria-label': 'Daftar soal' });
+  const kotak = sesi.soal.map((_, i) => h('button', { type: 'button', onclick: async () => { tutupPanel(); await pindah(i); } }));
+  const bukaDaftar = h('button', { type: 'button', class: 'tombol cat-buka-panel', onclick: bukaPanel }, 'Daftar soal');
+  elPanel.append(
+    h('div', { class: 'cat-panel-isi' },
+      h('div', { class: 'cat-panel-judul' }, h('h2', {}, 'Daftar soal'), h('button', { type: 'button', class: 'tombol cat-tutup-panel', onclick: tutupPanel }, 'Kembali ke soal')),
+      h('p', { class: 'cat-hitung' }, h('span', { class: 'cat-dijawab' }, elDijawab, ' sudah dijawab'), h('span', { class: 'cat-belum' }, elBelum, ' belum dijawab')),
+      h('div', { class: 'cat-nomor' }, kotak)));
 
-  const info = (label, isi, kelas = '') => h('div', { class: kelas }, h('dt', { class: kelas.includes('hijau') || kelas.includes('merah') ? kelas : null }, label), isi instanceof Node ? isi : h('dd', {}, isi));
   const el = h('div', { class: 'cat' },
     h('header', { class: 'cat-kepala' },
-      h('div', { class: 'cat-kepala-isi' },
-        h('div', { class: 'cat-merek' }, h('b', {}, `Lolosin · ${judulTes(sesi)}`), h('small', {}, 'Simulasi latihan, bukan aplikasi resmi BKN')),
-        h('dl', { class: 'cat-info' },
-          info('Nomor Peserta', sesi.nomor, 'nomor opsional'),
-          info('Nama Peserta', sesi.nama || 'Peserta', 'nama'),
-          info('Batas Waktu', `${Math.round(sesi.durasi / 60000)} menit`, 'opsional'),
-          info('Jumlah Soal', String(n)),
-          info('Soal Dijawab', elDijawab, 'hijau'),
-          info('Belum Dijawab', elBelum, 'merah')),
-        h('div', { class: 'cat-akhir' }, elSelesai, elWaktu))),
+      h('div', { class: 'cat-merek' }, h('b', {}, `Lolosin, ${judulTes(sesi)}`), h('small', {}, 'Simulasi latihan, bukan aplikasi resmi BKN')),
+      elWaktu,
+      h('button', { type: 'button', class: 'tombol cat-selesai', onclick: mintaSelesai }, 'Selesai Ujian'),
+      h('div', { class: 'cat-baris' }, elPosisi, bukaDaftar)),
     h('div', { class: 'cat-badan' },
       h('div', { class: 'cat-soal' }, elSoal,
         h('div', { class: 'cat-tombol' },
-          h('button', { type: 'button', class: 'cat-biru', onclick: simpanLanjut }, 'Simpan dan Lanjutkan'),
-          h('button', { type: 'button', class: 'cat-biru', onclick: lewati }, 'Lewatkan Soal Ini'),
-          !sesi.ketat && h('label', { class: 'cat-ragu' }, elRagu, 'Ragu-ragu'),
-          h('button', { type: 'button', class: 'tombol cat-buka-panel', onclick: bukaPanel }, 'Nomor soal'))),
+          h('button', { type: 'button', class: 'tombol tombol-besar', onclick: lewati }, 'Lewatkan Soal Ini'),
+          h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: simpanLanjut }, 'Simpan dan Lanjutkan'))),
       elPanel),
     elUmum);
 
@@ -97,76 +73,79 @@ export async function tampilUjian() {
     const { dijawab, belum } = hitungJawaban(sesi);
     elDijawab.textContent = String(dijawab);
     elBelum.textContent = String(belum);
-    elSelesai.disabled = sesi.ketat && belum > 0;
-    elSelesai.title = elSelesai.disabled ? 'Mode ketat: tombol aktif setelah semua soal terjawab' : '';
     kotak.forEach((b, i) => {
       const j = sesi.jawaban[i];
-      b.className = `${j === null ? '' : 'ada'}${sesi.ragu[i] && !sesi.ketat ? ' ragu' : ''}`.trim();
+      b.className = j === null ? '' : 'ada';
       b.replaceChildren(String(i + 1), ...(j === null ? [] : [h('i', {}, LABEL_OPSI[j])]));
-      b.setAttribute('aria-label', `Soal ${i + 1}, ${j === null ? 'belum dijawab' : `dijawab ${LABEL_OPSI[j]}`}${sesi.ragu[i] && !sesi.ketat ? ', ragu-ragu' : ''}`);
-      tandai(b, i === sesi.aktif);
-      b.hidden = bantu && i !== sesi.aktif && !SARING_NOMOR[saring][1](sesi, i);
+      b.setAttribute('aria-label', `Soal ${i + 1}, ${j === null ? 'belum dijawab' : `dijawab ${LABEL_OPSI[j]}`}`);
+      if (i === sesi.aktif) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
     });
-    if (!bantu) return;
-    lompat.forEach((b, k) => tandai(b, sesi.aktif >= rentang[k].awal && sesi.aktif <= rentang[k].akhir));
-    Object.entries(SARING_NOMOR).forEach(([k, [label, cocok]], x) => {
-      const jumlah = sesi.soal.filter((_, i) => cocok(sesi, i)).length;
-      tombolSaring[x].textContent = `${label} ${jumlah}`;
-      tombolSaring[x].setAttribute('aria-pressed', String(k === saring));
-      if (k === saring) elNihil.textContent = jumlah ? '' : `Tidak ada soal pada saringan "${label}". Nomor yang tampil adalah soal yang sedang dibuka.`;
-    });
-  }
-  function tandai(tombol, ya) {
-    if (ya) tombol.setAttribute('aria-current', 'true');
-    else tombol.removeAttribute('aria-current');
   }
 
   function gambarSoal(fokus) {
     const q = peta.get(sesi.soal[sesi.aktif]);
     draf = sesi.jawaban[sesi.aktif];
-    elRagu.checked = sesi.ragu[sesi.aktif];
-    const legenda = h('legend', { tabindex: '-1' }, `Soal No. ${sesi.aktif + 1}`);
+    elPosisi.textContent = `Soal ${sesi.aktif + 1} dari ${n}`;
+    const judul = h('h1', { tabindex: '-1' }, `Soal No. ${sesi.aktif + 1}`);
     elSoal.replaceChildren(
-      h('div', { class: 'cat-submateri' }, h('div', {}, `${q.subtes} · ${SUBTOPIK[q.subtopik].nama}`), h('span', { class: 'cat-alat' }, `Soal ${sesi.aktif + 1} dari ${n}`,
-        h('button', { type: 'button', 'aria-label': 'Perkecil huruf', onclick: () => ubahHuruf(-1) }, 'A−'),
-        h('button', { type: 'button', 'aria-label': 'Perbesar huruf', onclick: () => ubahHuruf(1) }, 'A+'))),
-      h('fieldset', { class: 'cat-kotak' }, legenda, pokokSoal(q), opsiSoal(q, { terpilih: draf, saatPilih: (i) => { draf = i; } })),
-      ...(bantu ? [kertasBuram({
-        isi: sesi.buram[sesi.aktif],
-        buka: buramBuka,
-        saatIsi: (t) => { sesi.buram[sesi.aktif] = t; },
-        saatAlih: (buka) => { buramBuka = buka; },
-        saatLepas: simpan,
-      })] : []));
+      h('div', { class: 'cat-judul' }, judul, h('span', { class: 'redup' }, `${q.subtes}, ${SUBTES[q.subtes].awam}`),
+        h('span', { class: 'cat-huruf' },
+          h('button', { type: 'button', class: 'tombol', 'aria-label': 'Perkecil huruf', onclick: () => ubahHuruf(-1) }, 'A−'),
+          h('button', { type: 'button', class: 'tombol', 'aria-label': 'Perbesar huruf', onclick: () => ubahHuruf(1) }, 'A+'))),
+      pokokSoal(q),
+      opsiSoal(q, { terpilih: draf, saatPilih: (i) => { draf = i; } }));
     if (fokus) {
-      legenda.focus({ preventScroll: true });
+      judul.focus({ preventScroll: true });
       scrollTo(0, 0);
     }
-    kotak[sesi.aktif].scrollIntoView({ block: 'nearest' });
+    gulirNomor();
+  }
+  /** Menggulir daftar nomor saja, bukan halamannya. */
+  function gulirNomor() {
+    const wadah = elPanel.firstElementChild;
+    const b = kotak[sesi.aktif];
+    const batas = wadah.getBoundingClientRect();
+    const letak = b.getBoundingClientRect();
+    if (letak.top < batas.top || letak.bottom > batas.bottom) wadah.scrollTop += letak.top - batas.top - batas.height / 2;
   }
 
-  function pindah(i, { tersimpan = false } = {}) {
-    if (usai || terkunci) return;
-    if (!tersimpan && draf !== sesi.jawaban[sesi.aktif]) {
-      pesan(`Pilihan di soal ${sesi.aktif + 1} belum disimpan. Tekan "Simpan dan Lanjutkan" supaya tercatat.`);
-    }
+  /** Pilihan yang belum disimpan tidak boleh hilang diam-diam. Hasilnya false bila pengguna batal berpindah. */
+  async function amankanPilihan() {
+    if (draf === sesi.jawaban[sesi.aktif]) return true;
+    const ya = await tanya({
+      judul: 'Simpan jawaban ini?',
+      isi: h('p', {}, `Anda memilih ${LABEL_OPSI[draf]} untuk soal ${sesi.aktif + 1}, tetapi belum menekan "Simpan dan Lanjutkan".`),
+      ya: `Simpan jawaban ${LABEL_OPSI[draf]}`,
+      tidak: 'Jangan disimpan',
+    });
+    if (ya === null || usai || terkunci) return false;
+    if (ya) sesi.jawaban[sesi.aktif] = draf;
+    else draf = sesi.jawaban[sesi.aktif];
+    return true;
+  }
+
+  function buka(i) {
     hitungDetik();
     sesi.aktif = i;
     simpan();
     perbarui();
     gambarSoal(true);
   }
-
+  async function pindah(i) {
+    if (usai || terkunci || !await amankanPilihan()) return;
+    buka(i);
+  }
   function simpanLanjut() {
     if (usai || terkunci) return;
     if (draf === null) {
-      pesan('Pilih salah satu jawaban dulu, atau tekan "Lewatkan Soal Ini".');
+      pesan('Pilih dulu salah satu jawaban, atau tekan "Lewatkan Soal Ini".');
       return;
     }
     sesi.jawaban[sesi.aktif] = draf;
     const tujuan = sesudahSimpan(sesi);
-    if (tujuan === sesi.aktif) pesan('Jawaban tersimpan. Semua soal sudah terjawab.');
-    pindah(tujuan, { tersimpan: true });
+    buka(tujuan);
+    if (!hitungJawaban(sesi).belum) pesan('Semua soal sudah dijawab. Tekan "Selesai Ujian" bila sudah yakin.');
   }
   // Deklarasi fungsi, bukan const: tombolnya dirangkai lebih awal di atas.
   function lewati() {
@@ -174,20 +153,20 @@ export async function tampilUjian() {
   }
 
   async function mintaSelesai() {
-    const { dijawab, belum, ragu } = hitungJawaban(sesi);
-    const kosong = kosongPerSubtes(sesi);
-    const rincian = Object.entries(kosong).filter(([, k]) => k).map(([s, k]) => `${s} ${k}`).join(', ');
+    if (usai || terkunci || !await amankanPilihan()) return;
+    simpan();
+    perbarui();
+    const { dijawab, belum } = hitungJawaban(sesi);
+    const rincian = Object.entries(kosongPerSubtes(sesi)).filter(([, k]) => k).map(([s, k]) => `${s} ${k}`).join(', ');
     const ya = await tanya({
       judul: 'Selesaikan ujian?',
       isi: [
-        h('p', {}, `Terjawab ${dijawab} dari ${n} soal. Sisa waktu ${tulisJam(sisaMs(sesi))}.`),
-        draf !== sesi.jawaban[sesi.aktif] && h('p', {}, h('b', {}, `Pilihan di soal ${sesi.aktif + 1} belum disimpan`), ' dan tidak ikut dinilai. Untuk menyimpannya, tekan "Tidak" lalu "Simpan dan Lanjutkan".'),
-        belum > 0 && h('p', {}, h('b', {}, `${belum} soal masih kosong dan bernilai 0`), ` (${rincian}). Jawaban salah tidak mengurangi nilai.`),
-        kosong.TKP > 0 && h('p', {}, 'Di TKP semua pilihan bernilai 1 sampai 5, jadi soal yang dikosongkan pasti kehilangan poin.'),
-        ragu > 0 && !sesi.ketat && h('p', {}, `${ragu} soal masih ditandai ragu-ragu.`),
+        h('p', {}, `Anda menjawab ${dijawab} dari ${n} soal. Sisa waktu ${tulisJam(sisaMs(sesi))}.`),
+        belum > 0 && h('p', {}, h('b', {}, `${belum} soal belum dijawab`), ` (${rincian}) dan bernilai 0. Jawaban salah tidak mengurangi nilai, jadi lebih baik diisi semua.`),
       ],
-      ya: 'Ya (Saya sudah selesai menjawab soal)',
-      tidak: 'Tidak (Saya ingin melanjutkan menjawab soal)',
+      ya: 'Ya, saya sudah selesai',
+      tidak: 'Tidak, lanjutkan menjawab',
+      tetap: true,
     });
     if (ya) akhiri(false);
   }
@@ -201,7 +180,7 @@ export async function tampilUjian() {
     document.querySelectorAll('dialog').forEach((d) => { if (d.open) d.close(''); });
     try {
       const r = await selesaikanTes(sesi);
-      if (habis) pesan('Waktu habis. Semua jawaban yang sudah disimpan dinilai otomatis.');
+      if (habis) pesan('Waktu habis. Semua jawaban yang sudah disimpan dinilai.');
       gantiRute(`hasil/${r.id}`);
     } catch {
       pesan('Nilai belum bisa dihitung. Jawaban Anda aman, muat ulang halaman untuk mencoba lagi.');
@@ -215,33 +194,28 @@ export async function tampilUjian() {
     terapkanSetelan();
   }
 
-  // ---- panel ----
-  function alihPanel() {
-    const tutup = elPanel.classList.toggle('tutup');
-    elPanelIsi.hidden = tutup;
-    sakelar.textContent = tutup ? 'Nomor soal' : 'Sembunyikan';
-    sakelar.setAttribute('aria-expanded', String(!tutup));
-  }
+  // ---- daftar soal di ponsel ----
   function bukaPanel() {
-    elPanelIsi.hidden = false;
     elPanel.classList.add('buka');
+    gulirNomor();
     kotak[sesi.aktif].focus();
   }
   function tutupPanel() {
+    if (!elPanel.classList.contains('buka')) return;
     elPanel.classList.remove('buka');
+    bukaDaftar.focus({ preventScroll: true });
   }
 
   // ---- waktu ----
   function detak() {
     const sisa = sisaMs(sesi);
-    elWaktu.textContent = tulisJam(sisa);
+    elJam.textContent = tulisJam(sisa);
     elWaktu.classList.toggle('mepet', sisa <= 5 * 60000);
     for (const m of [10, 5, 1]) {
       if (sisa <= m * 60000 && sisa > (m - 1) * 60000 && sesi.durasi > m * 60000 && !ingat.has(m)) {
         ingat.add(m);
         const { belum } = hitungJawaban(sesi);
-        const { TKP } = kosongPerSubtes(sesi);
-        if (bantu && belum && m > 1) pesan(`Sisa ${m} menit. ${belum} soal masih kosong${TKP ? `, ${TKP} di antaranya TKP` : ''}.`);
+        if (belum && m > 1) pesan(`Sisa ${m} menit. ${belum} soal belum dijawab.`);
         else elUmum.textContent = `Sisa waktu ${m} menit.`;
       }
     }
@@ -251,8 +225,11 @@ export async function tampilUjian() {
   // ---- papan ketik ----
   function tombol(e) {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || terkunci) return;
-    if (e.target.closest?.('textarea, summary')) return; // sedang menulis di kertas buram
     const k = e.key.toLowerCase();
+    if (elPanel.classList.contains('buka')) {
+      if (k === 'escape') tutupPanel();
+      return;
+    }
     const idx = HURUF.includes(k) ? HURUF.indexOf(k) : /^[1-5]$/.test(k) ? Number(k) - 1 : -1;
     if (idx >= 0) {
       const r = elSoal.querySelectorAll('input[type="radio"]')[idx];
@@ -261,7 +238,6 @@ export async function tampilUjian() {
       draf = idx;
     } else if (k === 'enter' && !(e.target instanceof HTMLButtonElement)) simpanLanjut();
     else if (k === 'l') lewati();
-    else if (k === 'r' && !sesi.ketat) elRagu.click();
     else if (k === 'arrowleft' && e.target.type !== 'radio') pindah(Math.max(0, sesi.aktif - 1));
     else if (k === 'arrowright' && e.target.type !== 'radio') pindah(Math.min(n - 1, sesi.aktif + 1));
     else return;
@@ -271,11 +247,8 @@ export async function tampilUjian() {
   // ---- tab lain, tab tersembunyi, dan penutupan ----
   function tersembunyi() {
     hitungDetik();
-    const tadi = terlihat;
     terlihat = document.visibilityState === 'visible';
-    if (tadi && !terlihat && !terkunci) catatPindah(sesi);
     simpan();
-    if (!tadi && terlihat && sesi.pindah) pesan(`Anda tadi meninggalkan layar ujian (${sesi.pindah} kali). Waktu tetap berjalan.`);
   }
   function tabLain(e) {
     if (e.key !== KUNCI_SIMPANAN.ujian || usai) return;
@@ -290,10 +263,11 @@ export async function tampilUjian() {
     try { lain = JSON.parse(e.newValue).tab; } catch { return; }
     if (lain === TAB || terkunci) return;
     terkunci = true;
+    document.querySelectorAll('dialog').forEach((d) => { if (d.open) d.close(''); });
     tanya({
-      judul: 'Ujian dibuka di tab lain',
-      isi: h('p', {}, 'Supaya jawaban tidak saling menimpa, tab ini dihentikan sementara. Waktu tetap berjalan.'),
-      ya: 'Lanjutkan di tab ini',
+      judul: 'Ujian dibuka di tempat lain',
+      isi: h('p', {}, 'Ujian ini juga terbuka di tab lain. Supaya jawaban tidak saling menimpa, pakai satu saja. Waktu tetap berjalan.'),
+      ya: 'Lanjutkan di sini',
       tidak: 'Biarkan di tab lain',
     }).then((ya) => (ya ? pergi('ujian') : pergi('')));
   }

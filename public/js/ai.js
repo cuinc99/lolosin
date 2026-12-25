@@ -4,6 +4,7 @@ import { SUBTOPIK } from './skd.js';
 const teks = (x, maks) => (typeof x === 'string' ? x.trim().slice(0, maks) : '');
 const daftar = (x, n) => (Array.isArray(x) ? x.map((s) => teks(s, 300)).filter(Boolean).slice(0, n) : []);
 
+/** @returns {SaranAi|null} */
 export function saringAi(x) {
   if (!x || typeof x !== 'object') return null;
   const lihat = new Set();
@@ -22,7 +23,7 @@ export function saringAi(x) {
   return hasil.ringkasan && fokus.length ? hasil : null;
 }
 
-/** Selalu selesai tanpa melempar: { data } bila berhasil, { sebab } bila gagal. */
+/** Selalu selesai tanpa melempar: { data } bila berhasil, { sebab } bila gagal. @returns {Promise<{ data?: SaranAi, sebab?: string }>} */
 export async function mintaAi(ringkasan, { ambil = globalThis.fetch, daring = globalThis.navigator?.onLine, batasMs = 65000 } = {}) {
   if (daring === false) return { sebab: 'luring' };
   const kendali = new AbortController();
@@ -45,10 +46,10 @@ export async function mintaAi(ringkasan, { ambil = globalThis.fetch, daring = gl
   }
 }
 
-export const URAIAN_AI = 'Yang dikirim ke server Lolosin lalu diproses Cloudflare Workers AI: angka nilai dan waktu per subtopik, nilai total tes sebelumnya, jenis kebutuhan (termasuk bila disabilitas atau Papua), dan jumlah hari menuju SKD. Nama, jawaban, dan tulisan Anda tidak dikirim.';
+export const URAIAN_AI = 'Yang dikirim hanya angka: nilai dan waktu per topik, nilai tes sebelumnya, jenis formasi (termasuk bila disabilitas atau Papua), dan jumlah hari menuju SKD. Nama, jawaban, dan catatan Anda tidak dikirim. Diproses di server Lolosin dengan Cloudflare Workers AI.';
 
 export const SEBAB = {
-  luring: 'Anda sedang luring, jadi analisis AI belum bisa diminta.',
-  laju: 'Terlalu banyak permintaan analisis dalam satu menit. Tunggu sebentar lalu coba lagi.',
-  gagal: 'Analisis AI tidak tersedia saat ini. Kuota harian mungkin habis.',
+  luring: 'Anda sedang tidak terhubung ke internet. Sambungkan dulu, lalu coba lagi.',
+  laju: 'Terlalu banyak permintaan dalam satu menit. Tunggu sebentar, lalu coba lagi.',
+  gagal: 'Saran AI belum tersedia saat ini. Jatah hariannya mungkin habis, coba lagi besok. Daftar topik di atas tetap bisa dipakai.',
 };
