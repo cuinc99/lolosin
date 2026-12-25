@@ -1,0 +1,26 @@
+{
+  // Dokumentasi konfigurasi Worker. Deploy dilakukan terpisah sesudah review.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "lolosin",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Hanya API yang lewat Worker. File statis memakai header dari public/_headers.
+    "run_worker_first": ["/api/*"]
+  },
+  "ai": { "binding": "AI" },
+  // Opsional. Tanpa binding ini Worker tetap membatasi laju per isolate.
+  "ratelimits": [
+    { "name": "LAJU", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }
+  ],
+  // Jatah analisis AI harian untuk semua pengunjung.
+  "durable_objects": { "bindings": [{ "name": "JATAH", "class_name": "Jatah" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Jatah"] }],
+  // Log otomatis dimatikan supaya isi dan alamat permintaan tidak terekam.
+  "observability": { "enabled": false }
+  // Domain (dipasang oleh yang melakukan deploy):
+  // "routes": [{ "pattern": "lolosin.cuinc99.dev", "custom_domain": true }]
+}

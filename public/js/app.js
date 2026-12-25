@@ -1,0 +1,134 @@
+import { simpanan, gantiRute, terapkanSetelan } from './konteks.js';
+import { KUNCI_SIMPANAN } from './simpanan.js';
+import { periksaTesHabis } from './alur.js';
+import { h, pesan } from './util.js';
+import { gambarKerangka } from './tampilan/kerangka.js';
+import { tampilBeranda, petunjukPasang } from './tampilan/beranda.js';
+import { tampilPersiapan } from './tampilan/persiapan.js';
+import { tampilUjian } from './tampilan/ujian.js';
+import { tampilHasil } from './tampilan/hasil.js';
+import { tampilPembahasan } from './tampilan/pembahasan.js';
+import { tampilLatihan } from './tampilan/latihan.js';
+import { tampilCatatan } from './tampilan/catatan.js';
+import { tampilRiwayat } from './tampilan/riwayat.js';
+import { tampilMateri } from './tampilan/materi.js';
+import { tampilPengaturan } from './tampilan/pengaturan.js';
+import { tampilInfo } from './tampilan/info.js';
+
+const RUTE = {
+  '': tampilBeranda,
+  mulai: tampilPersiapan,
+  ujian: tampilUjian,
+  hasil: tampilHasil,
+  pembahasan: tampilPembahasan,
+  latihan: tampilLatihan,
+  catatan: tampilCatatan,
+  riwayat: tampilRiwayat,
+  materi: tampilMateri,
+  pengaturan: tampilPengaturan,
+  info: tampilInfo,
+};
+const kepala = document.getElementById('kepala');
+const isi = document.getElementById('isi');
+const kaki = document.getElementById('kaki');
+let kini = null; // tampilan yang sedang terlihat
+let giliran = 0;
+
+const galat = () => ({
+  judul: 'Terjadi masalah',
+  el: h('div', { class: 'halaman sempit' }, h('h1', {}, 'Halaman ini gagal dimuat'),
+    h('p', {}, 'Data Anda tidak berubah. Periksa koneksi lalu muat ulang. Bila tetap gagal, ekspor data lewat Pengaturan sebagai cadangan.'),
+    h('div', { class: 'baris-tombol' },
+      h('button', { type: 'button', class: 'tombol tombol-utama', onclick: () => location.reload() }, 'Muat ulang'),
+      h('a', { class: 'tombol', href: '#/pengaturan' }, 'Buka pengaturan'))),
+});
+
+async function tampilkan(pertama = false) {
+  const nomor = ++giliran;
+  const [bagian = '', ...arg] = location.hash.slice(2).split('/').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } });
+  if (!Object.hasOwn(RUTE, bagian)) {
+    gantiRute('');
+    return;
+  }
+  try { kini?.tutup?.(); } catch { /* tampilan lama tidak boleh menahan yang baru */ }
+  kini = null;
+  let baru;
+  try {
+    baru = await RUTE[bagian](...arg);
+  } catch (e) {
+    console.error(e);
+    baru = galat();
+  }
+  if (nomor !== giliran) { // pengguna sudah pindah lagi selama menunggu
+    baru.tutup?.();
+    return;
+  }
+  kini = baru;
+  gambarKerangka(kepala, kaki, bagian, Boolean(baru.polos));
+  isi.replaceChildren(baru.el);
+  document.title = `${baru.judul || 'Simulasi SKD CPNS 2026'} · Lolosin`;
+  if (!baru.sesudah?.()) {
+    scrollTo(0, 0);
+    if (!pertama) isi.focus({ preventScroll: true });
+  }
+  tawarkanVersi();
+}
+
+addEventListener('hashchange', () => tampilkan());
+document.querySelector('.lompat').addEventListener('click', (e) => {
+  e.preventDefault(); // tanda pagar dipakai untuk rute
+  isi.focus();
+});
+addEventListener('storage', (e) => {
+  if (e.key !== KUNCI_SIMPANAN.data && e.key !== null) return;
+  simpanan.muatUlang();
+  terapkanSetelan();
+  if (kini && !kini.polos && !kini.tahan?.()) tampilkan(true);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', terapkanSetelan);
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  petunjukPasang.acara = e;
+  petunjukPasang.saatSiap?.();
+});
+addEventListener('appinstalled', () => { petunjukPasang.acara = null; });
+
+// ---- pekerja layanan: pakai luring, versi baru hanya dipasang atas persetujuan ----
+let menunggu = null;
+let ditawarkan = false;
+function tawarkanVersi() {
+  if (!menunggu || ditawarkan || kini?.polos) return;
+  ditawarkan = true;
+  pesan('Versi baru Lolosin tersedia.', { label: 'Muat ulang', jalan: () => {
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    menunggu.postMessage('pakai-versi-baru');
+  } });
+}
+async function daftarkanPekerja() {
+  if (!('serviceWorker' in navigator)) return;
+  const reg = await navigator.serviceWorker.register('/sw.js');
+  const siap = (p) => {
+    if (!p || !navigator.serviceWorker.controller) return; // pemasangan pertama tidak perlu ditawarkan
+    menunggu = p;
+    ditawarkan = false;
+    tawarkanVersi();
+  };
+  siap(reg.waiting);
+  reg.addEventListener('updatefound', () => {
+    const p = reg.installing;
+    p.addEventListener('statechange', () => { if (p.state === 'installed') siap(p); });
+  });
+}
+
+terapkanSetelan();
+try {
+  const habis = await periksaTesHabis();
+  if (habis) {
+    pesan('Waktu ujian habis saat halaman tertutup. Jawaban yang tersimpan sudah dinilai.');
+    gantiRute(`hasil/${habis.id}`);
+  }
+} catch (e) {
+  console.error(e); // bank soal gagal dimuat; sesi tetap tersimpan dan dicoba lagi saat dibuka
+}
+await tampilkan(true);
+daftarkanPekerja().catch(() => { /* tanpa pekerja layanan, aplikasi tetap jalan selama daring */ });

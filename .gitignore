@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+test-results/
+playwright-report/
+*.log
+.DS_Store
+# Bahan riset: memuat kode aplikasi pihak lain, jangan ikut dipublikasikan.
+.kerja/

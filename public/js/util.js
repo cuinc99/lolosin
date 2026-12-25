@@ -1,0 +1,113 @@
+// Pembantu DOM dan tanggal. Semua teks masuk sebagai node teks, tidak pernah sebagai HTML.
+
+export function h(tag, atribut, ...anak) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(atribut || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'gaya') for (const [p, n] of Object.entries(v)) el.style.setProperty(p, n);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k in el && typeof v !== 'string' && k !== 'list') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  tambah(el, anak);
+  return el;
+}
+
+export function tambah(el, anak) {
+  for (const a of anak.flat(Infinity)) {
+    if (a === null || a === undefined || a === false) continue;
+    el.append(a instanceof Node ? a : document.createTextNode(String(a)));
+  }
+  return el;
+}
+
+/** Mengubah teks SVG buatan sendiri menjadi elemen. Jangan dipakai untuk masukan luar. */
+export function svg(teks, atribut = {}) {
+  const el = document.importNode(new DOMParser().parseFromString(teks, 'image/svg+xml').documentElement, true);
+  for (const [k, v] of Object.entries(atribut)) el.setAttribute(k, v);
+  return el;
+}
+
+export const paragraf = (teks, kelas) =>
+  String(teks).split(/\n{2,}/).map((p) => h('p', { class: kelas }, p.split('\n').flatMap((b, i) => (i ? [h('br'), b] : [b]))));
+
+// ---- tanggal (selalu tanggal lokal, bentuk YYYY-MM-DD) ----
+const dua = (n) => String(n).padStart(2, '0');
+export const keTanggal = (d) => `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`;
+export const hariIni = () => keTanggal(new Date());
+const keUtc = (t) => Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10));
+export const selisihHari = (dari, sampai) => Math.round((keUtc(sampai) - keUtc(dari)) / 86400000);
+export function tambahHari(t, n) {
+  const d = new Date(keUtc(t) + n * 86400000);
+  return `${d.getUTCFullYear()}-${dua(d.getUTCMonth() + 1)}-${dua(d.getUTCDate())}`;
+}
+export const tanggalSah = (t) =>
+  typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(keUtc(t)) && tambahHari(t, 0) === t;
+
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+export const tulisTanggal = (t) => `${+t.slice(8, 10)} ${BULAN[+t.slice(5, 7) - 1]} ${t.slice(0, 4)}`;
+export const tulisHari = (t) => `${HARI[new Date(keUtc(t)).getUTCDay()]}, ${+t.slice(8, 10)} ${BULAN[+t.slice(5, 7) - 1].slice(0, 3)}`;
+export const tulisWaktu = (ms) => {
+  const d = new Date(ms);
+  return `${tulisTanggal(keTanggal(d))}, ${dua(d.getHours())}.${dua(d.getMinutes())}`;
+};
+
+export function tulisJam(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${dua(Math.floor(s / 3600))}:${dua(Math.floor((s % 3600) / 60))}:${dua(s % 60)}`;
+}
+export function tulisDurasi(detik) {
+  const s = Math.round(detik);
+  if (s < 60) return `${s} detik`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return s % 60 && m < 10 ? `${m} menit ${s % 60} detik` : `${m} menit`;
+  return `${Math.floor(m / 60)} jam ${m % 60} menit`;
+}
+
+export const persen = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+export const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+export function acakUrut(larik, rng = Math.random) {
+  const a = [...larik];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- pesan singkat dan dialog ----
+let wadahPesan;
+export function pesan(teks, aksi) {
+  wadahPesan ??= document.body.appendChild(h('div', { class: 'pesan-wadah', role: 'status', 'aria-live': 'polite' }));
+  const el = h('div', { class: 'pesan' }, h('span', {}, teks));
+  if (aksi) el.append(h('button', { type: 'button', class: 'pesan-aksi', onclick: () => { el.remove(); aksi.jalan(); } }, aksi.label));
+  wadahPesan.replaceChildren(el);
+  if (!aksi) setTimeout(() => el.remove(), 4500);
+}
+
+/** Dialog konfirmasi. Mengembalikan Promise<boolean>. */
+export function tanya({ judul, isi, ya, tidak, bahaya }) {
+  return new Promise((selesai) => {
+    const d = h('dialog', { class: 'dialog', 'aria-labelledby': 'judul-dialog' },
+      h('h2', { id: 'judul-dialog' }, judul),
+      h('div', { class: 'dialog-isi' }, isi),
+      h('div', { class: 'dialog-tombol' },
+        h('button', { type: 'button', class: bahaya ? 'tombol tombol-bahaya' : 'tombol tombol-utama', onclick: () => d.close('ya') }, ya),
+        tidak && h('button', { type: 'button', class: 'tombol', onclick: () => d.close('') }, tidak)));
+    d.addEventListener('close', () => { d.remove(); selesai(d.returnValue === 'ya'); });
+    document.body.append(d);
+    d.showModal();
+  });
+}
+
+export function unduh(nama, isi, tipe = 'application/json') {
+  const url = URL.createObjectURL(new Blob([isi], { type: tipe }));
+  const a = h('a', { href: url, download: nama });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

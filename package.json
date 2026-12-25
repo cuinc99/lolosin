@@ -1,0 +1,12 @@
+{
+  "name": "lolosin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "versi": "node alat/versi.mjs",
+    "hitung": "node alat/hitung-bank.mjs"
+  }
+}
