@@ -1,5 +1,18 @@
 # Deploy
 
+## Cara biasa: Wrangler
+
+```sh
+npx wrangler login   # sekali saja, akun pemilik cuinc99.dev
+npm run deploy       # menjalankan semua pemeriksaan, lalu menayangkan
+```
+
+`npx wrangler deploy --dry-run` memeriksa paket tanpa mengirim apa pun. `npx wrangler rollback` kembali ke versi sebelumnya.
+Rilis pertama dibuat lewat API. Rilis dengan Wrangler belum pernah dicoba di akun sungguhan; pada kali pertama,
+baca peringatannya sebelum menyetujui. Migrasi `v1` sudah terpasang dan seharusnya dilewati.
+
+## Catatan rilis pertama: lewat API
+
 **Status: sudah tayang 24 Des 2026** di https://lolosin.cuinc99.dev, mengikuti langkah di bawah.
 Tambahan yang ternyata wajib: akun harus punya subdomain workers.dev (dibuat `cuinc99`); alamat
 workers.dev untuk `lolosin` tetap dimatikan. Deploy ulang: jangan kirim `migrations` lagi.

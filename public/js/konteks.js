@@ -21,5 +21,5 @@ export function terapkanSetelan() {
   const { tema, huruf } = simpanan.data.setelan;
   const gelap = tema === 'gelap' || (tema === 'sistem' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.tema = gelap ? 'gelap' : 'terang';
-  document.documentElement.dataset.huruf = huruf;
+  document.documentElement.dataset.huruf = String(huruf);
 }

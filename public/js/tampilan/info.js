@@ -11,6 +11,7 @@ const JADWAL = [
   ['Pengumuman hasil SKD', '1–7 Maret 2027'],
   ['SKB dengan CAT', '30 Maret – 6 April 2027'],
 ];
+/** @type {[tombol: string[], arti: string, pisah?: string][]} */
 const PINTASAN = [
   [['A', 'E'], 'memilih jawaban A sampai E (atau 1 sampai 5)', '–'],
   [['Enter'], 'simpan dan lanjutkan; pada latihan: periksa, lalu lanjut'],

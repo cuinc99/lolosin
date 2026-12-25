@@ -1,5 +1,12 @@
 // Pembantu DOM dan tanggal. Semua teks masuk sebagai node teks, tidak pernah sebagai HTML.
 
+/**
+ * Membuat elemen. Atribut khusus: `class`, `gaya` (CSS), dan `on...` (pendengar acara).
+ * @param {string} tag
+ * @param {Record<string, any>} [atribut]
+ * @param {...any} anak
+ * @returns {any} elemen; `any` karena jenisnya bergantung pada `tag`
+ */
 export function h(tag, atribut, ...anak) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(atribut || {})) {
@@ -80,6 +87,7 @@ export function acakUrut(larik, rng = Math.random) {
 
 // ---- pesan singkat dan dialog ----
 let wadahPesan;
+/** @param {string} teks @param {{ label: string, jalan: () => void }} [aksi] */
 export function pesan(teks, aksi) {
   wadahPesan ??= document.body.appendChild(h('div', { class: 'pesan-wadah', role: 'status', 'aria-live': 'polite' }));
   const el = h('div', { class: 'pesan' }, h('span', {}, teks));
@@ -88,7 +96,11 @@ export function pesan(teks, aksi) {
   if (!aksi) setTimeout(() => el.remove(), 4500);
 }
 
-/** Dialog konfirmasi. Mengembalikan Promise<boolean>. */
+/**
+ * Dialog konfirmasi.
+ * @param {{ judul: string, isi: any, ya: string, tidak?: string, bahaya?: boolean }} p
+ * @returns {Promise<boolean>}
+ */
 export function tanya({ judul, isi, ya, tidak, bahaya }) {
   return new Promise((selesai) => {
     const d = h('dialog', { class: 'dialog', 'aria-labelledby': 'judul-dialog' },

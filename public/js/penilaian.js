@@ -1,15 +1,25 @@
 import { FORMASI, URUTAN_SUBTES, URUTAN_SUBTOPIK, JUMLAH_SOAL } from './skd.js';
 
-/** Poin satu soal. `jawaban` = indeks opsi 0-4, atau null bila kosong. */
+/**
+ * Poin satu soal. `jawaban` = indeks opsi 0-4, atau null bila kosong.
+ * @param {Soal} soal
+ * @param {Jawaban} jawaban
+ */
 export function poinSoal(soal, jawaban) {
   if (!Number.isInteger(jawaban) || jawaban < 0 || jawaban > 4) return 0;
   if (soal.subtes === 'TKP') return soal.bobot[jawaban];
   return jawaban === soal.kunci ? 5 : 0;
 }
 
+/** @param {Soal} soal */
 export const opsiTerbaik = (soal) => (soal.subtes === 'TKP' ? soal.bobot.indexOf(5) : soal.kunci);
 
-/** 'benar' | 'sebagian' (TKP bernilai 1-4) | 'salah' | 'kosong' */
+/**
+ * 'sebagian' hanya untuk TKP bernilai 1-4.
+ * @param {Soal} soal
+ * @param {Jawaban} jawaban
+ * @returns {'benar'|'sebagian'|'salah'|'kosong'}
+ */
 export function hasilSoal(soal, jawaban) {
   if (jawaban === null || jawaban === undefined) return 'kosong';
   const poin = poinSoal(soal, jawaban);
@@ -17,7 +27,11 @@ export function hasilSoal(soal, jawaban) {
   return soal.subtes === 'TKP' ? 'sebagian' : 'salah';
 }
 
-/** Perlu dipelajari lagi: salah, kosong, atau pilihan TKP bernilai 3 ke bawah. */
+/**
+ * Perlu dipelajari lagi: salah, kosong, atau pilihan TKP bernilai 3 ke bawah.
+ * @param {Soal} soal
+ * @param {Jawaban} jawaban
+ */
 export function perluUlang(soal, jawaban) {
   const poin = poinSoal(soal, jawaban);
   return soal.subtes === 'TKP' ? poin <= 3 : poin === 0;
@@ -25,12 +39,13 @@ export function perluUlang(soal, jawaban) {
 
 /**
  * Menilai satu percobaan.
- * @param {object[]} soal   daftar soal sesuai urutan ujian
+ * @param {Soal[]} soal   daftar soal sesuai urutan ujian
  * @param {(number|null)[]} jawaban
  * @param {number[]} detik  waktu per soal
+ * @returns {Hasil}
  */
 export function nilai(soal, jawaban, detik = []) {
-  const subtes = {};
+  const subtes = /** @type {Record<Subtes, Tally>} */ ({});
   const subtopik = {};
   for (const s of URUTAN_SUBTES) subtes[s] = kosong();
   soal.forEach((q, i) => {
@@ -60,6 +75,8 @@ const kosong = () => ({ jumlah: 0, maks: 0, nilai: 0, benar: 0, kosong: 0, detik
  * Membandingkan nilai dengan ambang batas.
  * Untuk tes ringkas (kurang dari 110 soal), ambang disesuaikan secara proporsional
  * terhadap nilai maksimum dan hasilnya ditandai `perkiraan`.
+ * @param {Hasil} hasil
+ * @param {string} formasi
  */
 export function cekAmbang(hasil, formasi) {
   const aturan = FORMASI[formasi] ?? FORMASI.umum;
@@ -75,5 +92,5 @@ export function cekAmbang(hasil, formasi) {
   return { lolos: rincian.every((r) => r.lolos), perkiraan, rincian };
 }
 
-/** Selisih nilai total dengan target pribadi; null bila tanpa target atau bukan tes 110 soal. */
+/** Selisih nilai total dengan target pribadi; null bila tanpa target atau bukan tes 110 soal. @param {Hasil} hasil @param {number|null} target */
 export const selisihTarget = (hasil, target) => (target && hasil.jumlah === JUMLAH_SOAL ? hasil.total - target : null);

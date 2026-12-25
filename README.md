@@ -6,6 +6,19 @@ Ini simulasi latihan, bukan aplikasi resmi BKN.
 - Aturan, kisi-kisi, pembanding, dan sumbernya ada di [RISET.md](RISET.md).
 - Tidak ada dependensi dan tidak ada langkah build. Isi `public/` langsung disajikan apa adanya.
 
+## Mulai mengembangkan
+
+Perlu Node 22 ke atas.
+
+```sh
+npm install        # sekaligus memasang pemeriksaan sebelum commit
+npm run siapkan    # sekali saja: mengunduh Chromium untuk tes peramban
+npm run dev        # http://localhost:8787
+npm run semua      # versi, tipe, tes unit, dan tes peramban
+```
+
+Perintah lain, peta kode, dan aturan proyek ada di [CLAUDE.md](CLAUDE.md). Cara menayangkan ada di [DEPLOY.md](DEPLOY.md).
+
 ## Perintah
 
 Semuanya memerlukan Node 22 atau lebih baru.
@@ -76,8 +89,8 @@ Letak kunci dan letak bobot 5 terbagi rata di A sampai E pada tiap subtes di set
 
 ## Catatan untuk yang melakukan deploy
 
-1. `node alat/versi.mjs`, lalu `node --test`.
-2. Aktifkan baris `routes` di `wrangler.jsonc` sesuai domain. Binding yang dibutuhkan: `ASSETS`, `AI`, dan `JATAH` (Durable Object `Jatah`, pagar biaya). `LAJU` opsional; ganti `namespace_id` bila bentrok dengan Worker lain di akun yang sama.
+1. `npm run deploy` (lihat DEPLOY.md). Semua pemeriksaan dijalankan lebih dulu.
+2. Domain ada di `routes` pada `wrangler.jsonc`. Binding yang dibutuhkan: `ASSETS`, `AI`, dan `JATAH` (Durable Object `Jatah`, pagar biaya). `LAJU` opsional; ganti `namespace_id` bila bentrok dengan Worker lain di akun yang sama.
 3. `public/_headers` memasang header keamanan untuk file statis. Header yang sama ada di Worker untuk jalur API; tes memastikan keduanya sama.
 
 ## Status uji

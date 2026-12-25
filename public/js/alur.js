@@ -8,6 +8,7 @@ import { analisaAturan, gabungAi, ringkasanUntukAi } from './analisa.js';
 import { mintaAi } from './ai.js';
 import { hariIni, idBaru, keTanggal } from './util.js';
 
+/** @type {Record<string, { judul: string, jenis: JenisTes, paket: number|null, skala: number }>} */
 export const JENIS_TES = {
   'paket-1': { judul: 'Paket 1', jenis: 'paket', paket: 1, skala: 1 },
   'paket-2': { judul: 'Paket 2', jenis: 'paket', paket: 2, skala: 1 },
@@ -17,6 +18,7 @@ export const JENIS_TES = {
 };
 export const judulTes = (r) => (r.jenis === 'paket' ? `Paket ${r.paket}` : r.jenis === 'kilat' ? 'Tes kilat' : 'Paket acak');
 
+/** @param {string} kunci kunci JENIS_TES */
 export async function mulaiTes(kunci) {
   const t = JENIS_TES[kunci];
   const { semua } = await muatBank();
@@ -30,7 +32,7 @@ export async function mulaiTes(kunci) {
   return sesi;
 }
 
-/** Menilai dan menyimpan tes, memperbarui bank kesalahan, lalu membuat Catatan Belajar. */
+/** Menilai dan menyimpan tes, memperbarui bank kesalahan, lalu membuat Catatan Belajar. @param {Sesi} sesi */
 export async function selesaikanTes(sesi) {
   const { peta } = await muatBank();
   simpanan.muatUlang(); // tab lain bisa sudah menambah hasil

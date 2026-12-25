@@ -16,7 +16,7 @@ import p3tkp from './bank/p3-tkp.js';
 const urutSubtopik = Object.fromEntries(URUTAN_SUBTOPIK.map((s, i) => [s, i]));
 const urutSoal = (a, b) => urutSubtopik[a.subtopik] - urutSubtopik[b.subtopik] || a.id.localeCompare(b.id);
 
-const semua = [p1twk, p1tiu, p1figural, p1tkp, p2twk, p2tiu, p2figural, p2tkp, p3twk, p3tiu, p3figural, p3tkp].flat();
+const semua = /** @type {Soal[]} */ ([p1twk, p1tiu, p1figural, p1tkp, p2twk, p2tiu, p2figural, p2tkp, p3twk, p3tiu, p3figural, p3tkp].flat());
 const bank = { semua, peta: new Map(semua.map((s) => [s.id, s])) };
 /**
  * Seluruh bank soal sebagai { semua, peta }. Diimpor statis: dengan import() susulan,
@@ -24,7 +24,7 @@ const bank = { semua, peta: new Map(semua.map((s) => [s.id, s])) };
  */
 export const muatBank = async () => bank;
 
-/** 110 soal satu paket, urut TWK, TIU, TKP. */
+/** 110 soal satu paket, urut TWK, TIU, TKP. @param {Soal[]} semua @param {number} paket */
 export const soalPaket = (semua, paket) => semua.filter((s) => s.paket === paket).sort(urutSoal);
 
 /**
@@ -48,7 +48,7 @@ export function kuota(skala, rng = Math.random) {
   return hasil;
 }
 
-/** Tes acak dari seluruh bank dengan komposisi kisi-kisi. Soal yang jarang muncul didahulukan. */
+/** Tes acak dari seluruh bank dengan komposisi kisi-kisi. Soal yang jarang muncul didahulukan. @param {Soal[]} semua */
 export function soalAcak(semua, { skala = 1, tampil = {}, rng = Math.random } = {}) {
   const porsi = kuota(skala, rng);
   return URUTAN_SUBTOPIK.flatMap((s) =>

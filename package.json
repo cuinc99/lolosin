@@ -3,10 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.js\"",
     "versi": "node alat/versi.mjs",
-    "hitung": "node alat/hitung-bank.mjs"
+    "hitung": "node alat/hitung-bank.mjs",
+    "dev": "wrangler dev --local --port 8787",
+    "tipe": "tsc -p .",
+    "e2e": "playwright test",
+    "cek": "npm run versi && npm run tipe && node --test --test-reporter=dot \"test/*.test.js\"",
+    "semua": "npm run cek && npm run e2e",
+    "predeploy": "npm run semua",
+    "deploy": "wrangler deploy",
+    "siapkan": "playwright install chromium",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }

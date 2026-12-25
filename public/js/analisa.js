@@ -61,9 +61,11 @@ const golongan = (subtes, persen) => (persen >= BATAS[subtes][1] ? 'kuat' : pers
 
 /**
  * @param {object} p
- * @param {object} p.riwayat  satu catatan riwayat (keluaran tutupSesi)
- * @param {Map} p.peta        id soal -> soal
- * @param {object[]} p.lalu   riwayat sebelumnya, urut lama ke baru
+ * @param {Riwayat} p.riwayat  satu catatan riwayat (keluaran tutupSesi)
+ * @param {Map<string, Soal>} p.peta        id soal -> soal
+ * @param {Riwayat[]} [p.lalu] riwayat sebelumnya, urut lama ke baru
+ * @param {string} p.hariIni
+ * @param {string} p.tanggalSkd
  */
 export function analisaAturan({ riwayat, peta, lalu = [], hariIni, tanggalSkd }) {
   const { hasil, formasi, jawaban, detik } = riwayat;
@@ -195,7 +197,10 @@ function tulisSaranWaktu(w) {
 /**
  * Menyusun rencana harian dari besok sampai sehari sebelum SKD (paling banyak 45 hari).
  * Siklus tujuh hari: lima hari fokus, satu hari ulangan dan tes kilat, satu hari simulasi penuh.
- * @param {{s: string, prioritas: number}[]} prioritas subtopik, paling penting lebih dulu
+ * @param {object} p
+ * @param {{s: string, prioritas: number}[]} p.prioritas subtopik, paling penting lebih dulu
+ * @param {string} p.hariIni
+ * @param {string} p.tanggalSkd
  */
 export function buatRencana({ prioritas, hariIni, tanggalSkd }) {
   const jarak = selisihHari(hariIni, tanggalSkd);

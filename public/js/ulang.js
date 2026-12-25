@@ -8,6 +8,10 @@ export const JARAK = [1, 2, 4, 7, 12]; // hari menuju ulangan berikutnya per kot
  * Memperbarui bank kesalahan sesudah satu soal dijawab. Mengubah `ulang` langsung.
  * Salah: masuk atau kembali ke kotak 1. Benar: naik kotak. Lulus kotak 5: keluar dari bank.
  * Soal yang benar dan memang tidak ada di bank tidak dicatat.
+ * @param {Record<string, Ulang>} ulang
+ * @param {Soal} soal
+ * @param {Jawaban} jawaban
+ * @param {string} tanggal YYYY-MM-DD
  */
 export function catatJawaban(ulang, soal, jawaban, tanggal) {
   const lama = ulang[soal.id];

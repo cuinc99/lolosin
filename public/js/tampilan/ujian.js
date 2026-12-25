@@ -198,7 +198,7 @@ export async function tampilUjian() {
     simpan();
     usai = true;
     bersih();
-    document.querySelectorAll('dialog[open]').forEach((d) => d.close(''));
+    document.querySelectorAll('dialog').forEach((d) => { if (d.open) d.close(''); });
     try {
       const r = await selesaikanTes(sesi);
       if (habis) pesan('Waktu habis. Semua jawaban yang sudah disimpan dinilai otomatis.');

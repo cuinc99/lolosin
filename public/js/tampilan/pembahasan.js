@@ -8,6 +8,7 @@ import { pokokSoal, opsiSoal, pembahasanSoal, teksSalinan } from './soal.js';
 import { salin } from './bagian.js';
 import { tidakDitemukan } from './hasil.js';
 
+/** @type {Record<string, [label: string, cocok: (q: Soal, j: Jawaban, ragu: boolean) => boolean]>} */
 const SARING = {
   semua: ['Semua', () => true],
   salah: ['Perlu diulang', (q, j) => perluUlang(q, j)],

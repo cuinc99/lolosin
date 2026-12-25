@@ -1,5 +1,5 @@
 {
-  // Dokumentasi konfigurasi Worker. Deploy dilakukan terpisah sesudah review.
+  // Dipakai `npm run dev` dan `npm run deploy`.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "lolosin",
   "main": "worker/index.js",
@@ -20,7 +20,9 @@
   "durable_objects": { "bindings": [{ "name": "JATAH", "class_name": "Jatah" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Jatah"] }],
   // Log otomatis dimatikan supaya isi dan alamat permintaan tidak terekam.
-  "observability": { "enabled": false }
-  // Domain (dipasang oleh yang melakukan deploy):
-  // "routes": [{ "pattern": "lolosin.cuinc99.dev", "custom_domain": true }]
+  "observability": { "enabled": false },
+  "routes": [{ "pattern": "lolosin.cuinc99.dev", "custom_domain": true }],
+  // Hanya lewat domain di atas, bukan alamat workers.dev.
+  "workers_dev": false,
+  "preview_urls": false
 }

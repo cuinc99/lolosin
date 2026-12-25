@@ -15,6 +15,7 @@ import { tampilMateri } from './tampilan/materi.js';
 import { tampilPengaturan } from './tampilan/pengaturan.js';
 import { tampilInfo } from './tampilan/info.js';
 
+/** @type {Record<string, (...arg: string[]) => Tampilan | Promise<Tampilan>>} */
 const RUTE = {
   '': tampilBeranda,
   mulai: tampilPersiapan,
@@ -31,6 +32,7 @@ const RUTE = {
 const kepala = document.getElementById('kepala');
 const isi = document.getElementById('isi');
 const kaki = document.getElementById('kaki');
+/** @type {Tampilan} */
 let kini = null; // tampilan yang sedang terlihat
 let giliran = 0;
 
@@ -94,6 +96,7 @@ addEventListener('beforeinstallprompt', (e) => {
 addEventListener('appinstalled', () => { petunjukPasang.acara = null; });
 
 // ---- pekerja layanan: pakai luring, versi baru hanya dipasang atas persetujuan ----
+/** @type {ServiceWorker} */
 let menunggu = null;
 let ditawarkan = false;
 function tawarkanVersi() {
@@ -106,6 +109,8 @@ function tawarkanVersi() {
 }
 async function daftarkanPekerja() {
   if (!('serviceWorker' in navigator)) return;
+  // Di `npm run dev` cache luring akan menutupi perubahan kode. Tes luring memakai 127.0.0.1.
+  if (location.hostname === 'localhost') return;
   const reg = await navigator.serviceWorker.register('/sw.js');
   const siap = (p) => {
     if (!p || !navigator.serviceWorker.controller) return; // pemasangan pertama tidak perlu ditawarkan

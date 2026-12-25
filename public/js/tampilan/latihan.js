@@ -96,7 +96,7 @@ function pemilih(ambil) {
   return { el: wadah, judul: 'Latihan', tahan: () => Boolean(sesi), tutup: () => sesi?.tutup() };
 }
 
-function sesiLatihan({ judul, soal, lagi, sisa = 0, materi, berwaktu = false }) {
+function sesiLatihan({ judul, soal, lagi, sisa = 0, materi = undefined, berwaktu = false }) {
   const el = h('div', { class: 'halaman sempit' });
   const catatan = []; // { q, j, detik }
   let i = 0;

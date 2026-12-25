@@ -18,7 +18,7 @@ export function pokokSoal(soal) {
  * @param {(i:number)=>void} [p.saatPilih]
  * @param {boolean} [p.buka] tampilkan kunci atau bobot
  */
-export function opsiSoal(soal, { terpilih, saatPilih, buka = false, nama = 'opsi' }) {
+export function opsiSoal(soal, { terpilih, saatPilih = undefined, buka = false, nama = 'opsi' }) {
   const terbaik = opsiTerbaik(soal);
   return h('fieldset', { class: `opsi${soal.figural ? ' opsi-gambar' : ''}`, disabled: buka },
     h('legend', { class: 'tersembunyi' }, 'Pilihan jawaban'),

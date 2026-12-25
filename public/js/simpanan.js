@@ -13,6 +13,7 @@ const MAKS_CATATAN = 60;
 // Persis id yang ada di bank: TWK 01-30, TIU 01-35, TKP 01-45.
 export const POLA_ID = /^P[1-3]-(TWK-(0[1-9]|[12]\d|30)|TIU-(0[1-9]|[12]\d|3[0-5])|TKP-(0[1-9]|[1-3]\d|4[0-5]))$/;
 
+/** @returns {DataPengguna} */
 export const dataBawaan = () => ({
   versi: 1,
   profil: { nama: '', formasi: 'umum', netra: false, tanggalSkd: JADWAL.skdMulai, target: null },
@@ -41,7 +42,7 @@ const rapikanTally = (t) => {
 
 function rapikanHasil(x) {
   const o = obj(x);
-  const subtes = {};
+  const subtes = /** @type {Record<Subtes, Tally>} */ ({});
   for (const s of URUTAN_SUBTES) subtes[s] = rapikanTally(obj(o.subtes)[s]);
   const subtopik = {};
   for (const s of Object.keys(SUBTOPIK)) if (Object.hasOwn(obj(o.subtopik), s)) subtopik[s] = rapikanTally(o.subtopik[s]);
@@ -59,6 +60,7 @@ export const targetSah = (x) => bulatSah(x, 1, NILAI_MAKS);
 const jawabanSah = (j) => j === null || bulatSah(j, 0, 4);
 const daftarSoalSah = (soal) => soal.length > 0 && soal.length <= 330 && soal.every((id) => typeof id === 'string' && POLA_ID.test(id));
 
+/** @returns {Riwayat|null} */
 function rapikanRiwayat(x) {
   const o = obj(x);
   const soal = lar(o.soal);
@@ -98,7 +100,7 @@ function rapikanLatihan(x) {
 
 const POLA_KUNCI_TUGAS = /^h\d{1,3}-\d{1,2}$/;
 
-/** Analisa disimpan apa adanya selama bentuknya sah dan ukurannya wajar; tampilan merendernya sebagai teks. */
+/** Analisa disimpan apa adanya selama bentuknya sah dan ukurannya wajar; tampilan merendernya sebagai teks. @returns {Catatan|null} */
 function rapikanCatatan(x) {
   const o = obj(x);
   const id = idAman(o.id);
@@ -140,12 +142,12 @@ function pangkasCatatan(catatan) {
   const lebih = catatan.length - MAKS_CATATAN;
   if (lebih <= 0) return catatan;
   const buang = new Set(catatan.slice(0, -1)
-    .sort((a, b) => Boolean(a.tulisan) - Boolean(b.tulisan) || a.dibuat - b.dibuat)
+    .sort((a, b) => Number(Boolean(a.tulisan)) - Number(Boolean(b.tulisan)) || a.dibuat - b.dibuat)
     .slice(0, lebih));
   return catatan.filter((c) => !buang.has(c));
 }
 
-/** Menyaring data apa pun menjadi data yang sah. Bagian yang rusak dibuang dan dihitung. */
+/** Menyaring data apa pun menjadi data yang sah. Bagian yang rusak dibuang dan dihitung. @returns {{ data: DataPengguna, dibuang: number }} */
 export function rapikan(mentah) {
   const o = obj(mentah);
   const d = dataBawaan();
@@ -182,6 +184,7 @@ export function rapikan(mentah) {
   return { data: d, dibuang };
 }
 
+/** @returns {Sesi|null} */
 export function rapikanSesi(x) {
   const o = obj(x);
   const soal = lar(o.soal);
@@ -230,7 +233,7 @@ export function dariBerkas(isi) {
   return rapikan(o.data);
 }
 
-/** Menggabungkan dua data tanpa menggandakan. Profil dan setelan memakai milik `lama`. */
+/** Menggabungkan dua data tanpa menggandakan. Profil dan setelan memakai milik `lama`. @param {DataPengguna} lama @param {DataPengguna} baru */
 export function gabung(lama, baru) {
   const satukan = (a, b) => [...a, ...b.filter((x) => !a.some((y) => y.id === x.id))];
   const latihan = new Set(lama.latihan.map((x) => JSON.stringify(x)));
@@ -301,6 +304,7 @@ export function bukaSimpanan(gudang, lapor = () => {}) {
     ganti: (data) => { s.data = data; return s.simpan(); },
     kosongkan: () => { hapus(KUNCI); hapus(KUNCI_UJIAN); hapus(KUNCI_RUSAK); s.data = dataBawaan(); },
     bacaUjian: () => { const x = urai(KUNCI_UJIAN); return x === undefined ? null : rapikanSesi(x); },
+    /** @param {Sesi} sesi */
     simpanUjian: (sesi) => tulis(KUNCI_UJIAN, JSON.stringify(sesi)),
     hapusUjian: () => hapus(KUNCI_UJIAN),
   };

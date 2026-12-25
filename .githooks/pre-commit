@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pemeriksaan cepat sebelum commit. Dipasang oleh `npm install`.
+npm run --silent cek || exit 1
+# `cek` memperbarui versi cache luring; ikutkan supaya selalu cocok dengan kodenya.
+git add public/sw.js
