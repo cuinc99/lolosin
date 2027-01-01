@@ -6,7 +6,7 @@ import { JUMLAH_BANK, SEMUA_PAKET, namaBerkas } from '../public/js/bank.js';
 import { SUBTES, SUBTOPIK, URUTAN_SUBTES, URUTAN_SUBTOPIK, susunId } from '../public/js/skd.js';
 import { POLA_ID } from '../public/js/simpanan.js';
 import { svgPokok, svgOpsi } from '../public/js/figural.js';
-import { MATERI } from '../public/js/materi.js';
+import { MATERI, idContoh } from '../public/js/materi.js';
 
 test('bank berisi 2.200 soal: 20 paket, masing-masing 30 TWK, 35 TIU, dan 45 TKP', async () => {
   assert.equal(JUMLAH_BANK, 2200);
@@ -104,4 +104,12 @@ test('soal figural: 6 per paket, gambarnya tergambar, dan kelima opsinya berbeda
 test('materi ringkas tersedia untuk semua subtopik', () => {
   assert.deepEqual(Object.keys(MATERI).sort(), [...URUTAN_SUBTOPIK].sort());
   for (const [s, m] of Object.entries(MATERI)) assert.ok(m.inti && m.kiat && m.poin.length >= 3, s);
+});
+
+test('contoh soal di tiap materi berasal dari topiknya sendiri dan punya langkah', () => {
+  for (const s of URUTAN_SUBTOPIK) {
+    const q = peta.get(idContoh(s));
+    assert.equal(q?.subtopik, s);
+    assert.ok(q.uraian.langkah.length >= 2, q.id);
+  }
 });

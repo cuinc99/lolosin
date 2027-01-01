@@ -41,10 +41,10 @@ test('CSP di _headers sama dengan CSP di Worker', async () => {
   }
 });
 
-test('Worker satu berkas tanpa impor dan di bawah 11 KB', () => {
+test('Worker satu berkas tanpa impor dan di bawah 13 KB', () => {
   const isi = baca('worker/index.js');
   assert.doesNotMatch(isi, /^\s*import\b/m);
-  assert.ok(Buffer.byteLength(isi) < 11264);
+  assert.ok(Buffer.byteLength(isi) < 13312);
 });
 
 test('penafian bukan aplikasi resmi tampil di halaman, layar ujian, dan manifes', () => {

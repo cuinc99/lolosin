@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buatRiwayat, salahSatu, GudangTiruan, MULAI } from './bantu.js';
-import { bukaSimpanan, dataBawaan, rapikan, rapikanSesi, keBerkas, dariBerkas, gabung, pakaiCadangan, KUNCI_SIMPANAN, POLA_ID } from '../public/js/simpanan.js';
+import { bukaSimpanan, dataBawaan, rapikan, rapikanSesi, keBerkas, dariBerkas, gabung, pakaiCadangan, belumDicadangkan, KUNCI_SIMPANAN, POLA_ID } from '../public/js/simpanan.js';
 import { SEMUA_PAKET, soalPaket } from '../public/js/bank.js';
 import { buatSesi } from '../public/js/ujian.js';
 
@@ -233,4 +233,26 @@ test('di atas batas, catatan bertulisan tidak dibuang lebih dulu', () => {
   assert.ok(hasil.includes('c0'));
   assert.ok(!hasil.includes('c1') && !hasil.includes('c2'));
   assert.ok(hasil.includes('c61'));
+});
+
+test('data sebelum ada laporan soal dan waktu cadangan tetap terbaca utuh', () => {
+  const { lapor, cadangan, ...lama } = { ...dataBawaan(), riwayat: [buatRiwayat()], tampil: { 'P1-TWK-01': 2 } };
+  const { data, dibuang } = rapikan(JSON.parse(JSON.stringify(lama)));
+  assert.equal(dibuang, 0);
+  assert.deepEqual([data.lapor, data.cadangan], [[], 0]);
+  assert.deepEqual([data.riwayat, data.tampil], [lama.riwayat, lama.tampil]);
+});
+
+test('daftar laporan disaring dan digabung tanpa ganda', () => {
+  const { data } = rapikan({ lapor: ['P1-TWK-01', 'P1-TWK-01', 'P99-TWK-01', 5, null], cadangan: 'kemarin' });
+  assert.deepEqual([data.lapor, data.cadangan], [['P1-TWK-01'], 0]);
+  assert.deepEqual(gabung(data, rapikan({ lapor: ['P1-TWK-01', 'P2-TIU-03'] }).data).lapor, ['P1-TWK-01', 'P2-TIU-03']);
+});
+
+test('menghitung nilai yang belum masuk cadangan', () => {
+  const r = buatRiwayat();
+  const data = { ...dataBawaan(), riwayat: [r, { ...r, id: 'baru', selesai: r.selesai + 1000 }] };
+  assert.equal(belumDicadangkan(data), 2);
+  assert.equal(belumDicadangkan({ ...data, cadangan: r.selesai }), 1);
+  assert.equal(belumDicadangkan({ ...data, cadangan: r.selesai + 1000 }), 0);
 });

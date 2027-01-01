@@ -10,6 +10,7 @@ import { h, pesan, tanya, tulisWaktu, tulisDurasi } from '../util.js';
 import { jeda, munculkan } from '../gerak.js';
 import { batangNilai, barisPilihan, kembaliKe, tidakDitemukan } from './bagian.js';
 import { barisRangka, tandaTunggu } from './memuat.js';
+import { ajakanCadangan } from './cadangan.js';
 
 export async function tampilHasil(id) {
   const r = simpanan.data.riwayat.find((x) => x.id === id);
@@ -56,6 +57,7 @@ export async function tampilHasil(id) {
         judul: SUBTOPIK[x.s].nama,
         uraian: x.subtes === 'TKP' ? `${x.nilai} dari ${x.maks} poin` : `${x.benar} dari ${x.jumlah} soal benar`,
       })))),
+    ajakanCadangan(),
     h('section', { class: 'bagian' }, h('h2', {}, 'Pemakaian waktu'),
       h('p', {}, `Anda memakai ${tulisDurasi((r.selesai - r.mulai) / 1000)} dari ${tulisDurasi(r.durasi / 1000)}${r.habis ? ' (waktu habis)' : ''}.`),
       h('ul', {}, tips.map((x) => h('li', {}, x)))),

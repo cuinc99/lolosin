@@ -1,7 +1,8 @@
 import { simpanan, terapkanSetelan, pergi } from '../konteks.js';
-import { keBerkas, dariBerkas, pakaiCadangan } from '../simpanan.js';
-import { h, hariIni, pesan, tanggalSah, tanya, unduh } from '../util.js';
+import { dariBerkas, pakaiCadangan } from '../simpanan.js';
+import { h, pesan, tanggalSah, tanya, tulisWaktu } from '../util.js';
 import { isianFormasi } from './bagian.js';
+import { CARA_KIRIM, bisaKirim, tombolKirim, unduhCadangan } from './cadangan.js';
 
 const TEMA = [['sistem', 'Ikut perangkat'], ['terang', 'Terang'], ['gelap', 'Gelap']];
 const HURUF = [[0, 'Biasa'], [1, 'Besar'], [2, 'Lebih besar'], [3, 'Paling besar']];
@@ -19,12 +20,7 @@ export function tampilPengaturan() {
     h('div', { class: 'ruas-radio' }, daftar.map(([k, l]) => h('label', {}, h('input', { type: 'radio', name: nama, value: String(k), checked: k === kini, onchange: () => { saat(k); simpan(); } }), h('span', {}, l)))));
 
   const status = h('p', { role: 'status', class: 'status-data' });
-  const berkas = h('input', { type: 'file', id: 'berkas', class: 'tersembunyi', accept: '.json,application/json', onchange: pulihkan });
-
-  function cadangkan() {
-    unduh(`lolosin-${hariIni()}.json`, keBerkas(simpanan.data));
-    status.textContent = 'Berkas cadangan tersimpan di folder unduhan. Kirim ke diri sendiri lewat WhatsApp atau email supaya aman.';
-  }
+  const berkas = h('input', { type: 'file', id: 'berkas', class: 'tersembunyi', accept: '.json,.txt,application/json,text/plain', onchange: pulihkan });
 
   async function pulihkan() {
     const f = berkas.files[0];
@@ -84,8 +80,10 @@ export function tampilPengaturan() {
       h('p', {}, simpanan.tetap
         ? 'Nilai Anda hanya tersimpan di perangkat ini. Buat cadangan sebelum mengganti HP atau membersihkan data browser.'
         : 'Perangkat ini tidak mengizinkan penyimpanan, jadi nilai hilang saat halaman ditutup. Buat cadangan bila perlu.'),
+      simpanan.data.cadangan > 0 && h('p', { class: 'kecil redup' }, `Cadangan terakhir: ${tulisWaktu(simpanan.data.cadangan)}.`),
       h('div', { class: 'tumpuk' },
-        h('button', { type: 'button', class: 'tombol', onclick: cadangkan }, 'Simpan cadangan ke berkas'),
+        bisaKirim() && [tombolKirim(status), h('p', { class: 'kecil redup keterangan' }, CARA_KIRIM)],
+        h('button', { type: 'button', class: 'tombol', onclick: () => { status.textContent = unduhCadangan(); } }, 'Simpan cadangan ke berkas'),
         h('button', { type: 'button', class: 'tombol', onclick: () => berkas.click() }, 'Ambil dari berkas cadangan')),
       h('label', { for: 'berkas', class: 'tersembunyi' }, 'Berkas cadangan Lolosin'), berkas, status),
     h('section', { class: 'bagian' }, h('h2', {}, 'Hapus data'),

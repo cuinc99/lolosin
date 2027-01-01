@@ -26,10 +26,15 @@ Peta kode dan aturan proyek ada di [CLAUDE.md](CLAUDE.md). Cara menayangkan ada 
 
 Lolosin dibuat untuk orang yang jarang memakai aplikasi. Menunya empat: Beranda, Latihan, Nilai, dan Pengaturan. Tiap layar punya satu tombol utama.
 
+- **Belajar hari ini**: sesudah tes pertama, tombol utama Beranda berisi sepuluh soal: paling banyak lima yang pernah salah, sisanya dari topik yang belum kuat. Tanpa jadwal dan tanpa hari beruntun.
 - **Ujian**: 20 paket penuh (110 soal, 100 menit) dan tes singkat 22 soal. Simpan dan lanjutkan, lewatkan, daftar nomor, dan selesai otomatis saat waktu habis. Jawaban dan sisa waktu tetap ada setelah halaman ditutup.
 - **Nilai**: lolos atau belum, nilai per bagian terhadap ambang batas, paling banyak tiga topik yang perlu dipelajari dulu, pemakaian waktu, dan pembahasan semua soal.
-- **Latihan**: sepuluh soal per materi atau per topik, langsung dibahas, tanpa batas waktu. Materi ringkas ada di tiap topik.
+- **Pembahasan interaktif**: tiap soal dibuka langkah demi langkah. Soal hitungan menampilkan perhitungannya; soal lain punya alasan untuk tiap pilihan yang bisa diketuk.
+- **Latihan**: sepuluh soal per materi atau per topik, langsung dibahas, tanpa batas waktu. Tiap topik punya materi ringkas dan satu contoh soal yang dibahas langkah demi langkah (dari Paket 20).
 - **Ulangi soal yang salah**: soal yang salah bisa langsung diulang, lalu muncul lagi setelah 3 dan 7 hari. Tiga kali benar, soal itu keluar dari daftar.
+- **Laporkan soal ini**: ada di bawah setiap pembahasan. Yang terkirim hanya nomor soal dan alasannya. Pemilik membacanya dengan `npm run laporan`.
+- **Menjaga nilai**: sesudah tes ada ajakan mengirim cadangan ke WhatsApp, dan pengguna iPhone mendapat petunjuk memasang di layar utama.
+- **Persiapan hari tes**: daftar bawaan dan aturan muncul di Beranda sejak 7 hari sebelum tes.
 - **Saran AI**: hanya bila tombolnya ditekan.
 - Huruf bisa diperbesar, mode gelap, cadangan ke berkas, pemakaian luring, dan bisa dipasang di layar utama.
 
@@ -70,13 +75,24 @@ Paket 1–3 dulu dijawab ulang dengan cara yang sama: TWK 90 dari 90 dan TIU 105
 - Worker menolak kunci atau nilai di luar daftar, badan di atas 4 KB, dan asal selain situs sendiri. Batasnya 6 permintaan per menit per alamat IP dan 100 saran per hari untuk semua pengunjung. Isi permintaan tidak dicatat.
 - Model: SEA-LION v4 27B, lalu Gemma 4 26B, lalu Llama 3.3 70B. Perkiraan sendiri: 103 neuron per saran, jadi jatah gratis harian cukup untuk sekitar 95 saran. Belum diukur.
 
+## Apakah data pengguna hilang saat rilis baru?
+
+Tidak. Nilai, catatan, dan ujian yang sedang berjalan ada di `localStorage` peramban pengguna. Rilis baru hanya mengganti berkas aplikasi dan cache-nya. `e2e/pembaruan.spec.js` memeriksanya setiap kali tes dijalankan.
+
+Yang bisa menghapus data:
+
+- Pengguna membersihkan data peramban, memakai mode penyamaran, atau berganti HP tanpa cadangan.
+- Safari di iPhone, sesudah tujuh hari pemakaian Safari tanpa Lolosin disentuh ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). Aplikasi di layar utama tidak terkena, tetapi penyimpanannya terpisah dari Safari dan mulai kosong. Karena itu petunjuknya meminta cadangan dikirim dulu.
+- Pindah domain. `localStorage` terikat pada alamat situs.
+- Rilis yang mengubah bentuk data tanpa membaca bentuk lamanya. Aturannya ada di CLAUDE.md.
+
 ## Catatan untuk yang melakukan deploy
 
 1. `npm run deploy` (lihat DEPLOY.md). Semua pemeriksaan dijalankan lebih dulu.
-2. Domain ada di `routes` pada `wrangler.jsonc`. Binding yang dibutuhkan: `ASSETS`, `AI`, dan `JATAH` (Durable Object `Jatah`, pagar biaya). `LAJU` opsional; ganti `namespace_id` bila bentrok dengan Worker lain di akun yang sama.
+2. Domain ada di `routes` pada `wrangler.jsonc`. Binding yang dibutuhkan: `ASSETS`, `AI`, `JATAH` (Durable Object `Jatah`, pagar biaya), dan `LAPORAN` (D1, laporan soal). `LAJU` opsional; ganti `namespace_id` bila bentrok dengan Worker lain di akun yang sama.
 3. `public/_headers` memasang header keamanan untuk file statis. Header yang sama ada di Worker untuk jalur API; tes memastikan keduanya sama.
 4. Pemakaian luring menyimpan seluruh bank soal di perangkat, sekitar 730 KB sesudah dimampatkan.
 
 ## Status uji
 
-26 Desember 2026: 109 tes unit dan 54 tes peramban (desktop dan ponsel) lulus, termasuk ujian penuh tanpa jaringan. Belum dicoba di ponsel sungguhan dan belum dicoba oleh orang yang jarang memakai aplikasi.
+28 Desember 2026: 134 tes unit dan 118 tes peramban (desktop dan ponsel) lulus, termasuk ujian penuh tanpa jaringan dan pembaruan ke rilis baru dengan data yang tetap utuh. Belum dicoba di ponsel sungguhan (termasuk memasang di iPhone dan mengirim cadangan ke WhatsApp) dan belum dicoba oleh orang yang jarang memakai aplikasi.

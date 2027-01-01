@@ -11,6 +11,13 @@ npm run deploy       # menjalankan semua pemeriksaan, lalu menayangkan
 Rilis pertama (24 Des 2026) dibuat lewat API; sejak 26 Des 2026 rilis memakai Wrangler, dan migrasi `v1` dilewati otomatis.
 Di server tanpa peramban, login dengan `npx wrangler login --device`.
 
+## Database laporan soal
+
+`LAPORAN` di `wrangler.jsonc` sengaja belum punya `database_id`. Pada deploy pertama sesudah 28 Des 2026, Wrangler
+membuat database D1 `lolosin-laporan` dan menulis id-nya ke `wrangler.jsonc`; bila ditanya, pilih membuat yang baru.
+Simpan perubahan berkas itu. Tabelnya dibuat otomatis saat laporan pertama masuk, jadi sebelum itu `npm run laporan`
+menjawab "no such table". Laporan dibatasi 6 per menit per alamat dan 100 per hari untuk semua pengunjung.
+
 ## Catatan rilis pertama: lewat API
 
 **Status: sudah tayang 24 Des 2026** di https://lolosin.cuinc99.dev, mengikuti langkah di bawah.

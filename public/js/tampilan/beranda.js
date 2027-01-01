@@ -1,23 +1,60 @@
 import { simpanan } from '../konteks.js';
 import { SEMUA_PAKET } from '../bank.js';
 import { infoTes, judulTes } from '../alur.js';
-import { siapDiulang } from '../ulang.js';
+import { JUMLAH_HARIAN, dijawabPada, rencanaHarian } from '../harian.js';
 import { terbaikPerPaket } from '../statistik.js';
 import { sisaMs, hitungJawaban } from '../ujian.js';
-import { menitUjian } from '../skd.js';
+import { JADWAL, SUBTOPIK, menitUjian } from '../skd.js';
 import { cekAmbang } from '../penilaian.js';
 import { h, hariIni, selisihHari, tulisTanggal, tulisJam } from '../util.js';
 import { barisPilihan } from './bagian.js';
+import { petunjukIphone } from './cadangan.js';
+import { HARI_TES } from './info.js';
 
 /** Ajakan memasang aplikasi. Peramban bisa mengabari sesudah beranda tergambar. */
 export const petunjukPasang = { acara: null, saatSiap: null };
 
-function hitungMundur(tanggal) {
-  const n = selisihHari(hariIni(), tanggal);
-  const ubah = (label) => h('a', { href: '#/pengaturan' }, label);
-  if (n > 0) return [h('b', {}, `${n} hari lagi`), ` menuju tes, ${tulisTanggal(tanggal)}. `, ubah('Ubah tanggal')];
-  if (n === 0) return [h('b', {}, 'Hari ini jadwal tes Anda.'), ' Bawa KTP dan kartu peserta, lalu berangkat lebih awal.'];
-  return ['Tanggal tes yang tersimpan sudah lewat. ', ubah('Ubah tanggal')];
+/** Kartu persiapan muncul sejak sekian hari sebelum tes. */
+const HARI_PERSIAPAN = 7;
+
+/**
+ * Tanggal bawaan adalah hari pertama SKD, bukan jadwal pengguna, jadi kalimatnya dibedakan.
+ * @param {string} tanggal @param {string} kini
+ */
+function hitungMundur(tanggal, kini) {
+  const n = selisihHari(kini, tanggal);
+  const atur = (label) => h('a', { href: '#/pengaturan' }, label);
+  if (tanggal === JADWAL.skdMulai) {
+    if (n > 0) return [h('b', {}, `${n} hari lagi`), ` tes SKD dimulai, ${tulisTanggal(tanggal)}. `, atur('Isi tanggal tes Anda')];
+    if (kini <= JADWAL.skdSelesai) return [h('b', {}, 'Tes SKD sedang berlangsung'), ` sampai ${tulisTanggal(JADWAL.skdSelesai)}. `, atur('Isi tanggal tes Anda')];
+  }
+  if (n > 0) return [h('b', {}, `${n} hari lagi`), ` menuju tes Anda, ${tulisTanggal(tanggal)}. `, atur('Ubah tanggal')];
+  if (n === 0) return h('b', {}, 'Hari ini jadwal tes Anda. Semoga lancar!');
+  return ['Tanggal tes yang tersimpan sudah lewat. ', atur('Ubah tanggal')];
+}
+
+/** @param {string} tanggal @param {string} kini */
+function persiapanTes(tanggal, kini) {
+  const akhir = tanggal === JADWAL.skdMulai ? JADWAL.skdSelesai : tanggal;
+  if (selisihHari(kini, tanggal) > HARI_PERSIAPAN || kini > akhir) return null;
+  return h('section', { class: 'kertas' }, h('h2', {}, 'Siapkan hari tes Anda'), h('ul', {}, HARI_TES.map((x) => h('li', {}, x))));
+}
+
+/** Sampul untuk orang yang sudah pernah berlatih: satu ketukan, tanpa memilih apa pun. */
+function belajarHariIni(data, kini, mundur, paket, menit) {
+  const { ulang, topik, baru } = rencanaHarian(data, kini);
+  const dijawab = dijawabPada(data, kini);
+  const sudah = dijawab >= JUMLAH_HARIAN;
+  return h('section', { class: 'sampul' },
+    h('p', { class: 'mundur' }, mundur),
+    h('h1', {}, 'Belajar hari ini'),
+    h('p', {}, sudah && `Anda sudah berlatih ${dijawab} soal hari ini. Masih kuat? `, `${JUMLAH_HARIAN} soal tanpa batas waktu, langsung dibahas:`),
+    h('ul', {},
+      ulang.length > 0 && h('li', {}, `${ulang.length} soal yang pernah salah`),
+      topik.map((t) => h('li', {}, `${t.jumlah} soal ${SUBTOPIK[t.s].nama}`)),
+      !topik.length && h('li', {}, `${baru} soal campuran semua topik`)),
+    h('a', { class: 'tombol tombol-utama tombol-besar', href: '#/latihan/hari-ini' }, sudah ? `Belajar ${JUMLAH_HARIAN} soal lagi` : 'Mulai belajar'),
+    h('p', { class: 'sampul-kecil' }, `Punya waktu ${menit} menit? `, h('a', { href: `#/mulai/paket-${paket}` }, `Mulai ujian Paket ${paket}`)));
 }
 
 /** Dua puluh paket sebagai lembar jawaban: bulatan yang terisi penuh sudah dikerjakan. */
@@ -40,25 +77,27 @@ function lembarPaket(terbaik) {
 
 export function tampilBeranda() {
   const { data } = simpanan;
+  const kini = hariIni();
   const sesi = simpanan.bacaUjian();
   const terbaik = terbaikPerPaket(data);
-  const siap = siapDiulang(data.ulang, hariIni()).length;
-  const berikut = SEMUA_PAKET.find((p) => !terbaik.has(p)) ?? SEMUA_PAKET.at(-1);
-  const kunci = `paket-${berikut}`;
-  const pemula = !terbaik.size;
-  const { judul, jumlah } = infoTes(kunci);
+  const paket = SEMUA_PAKET.find((p) => !terbaik.has(p)) ?? SEMUA_PAKET.at(-1);
+  const pernah = data.riwayat.length > 0 || data.latihan.length > 0;
+  const menit = menitUjian(data.profil.formasi, data.profil.netra);
+  const mundur = hitungMundur(data.profil.tanggalSkd, kini);
 
   const utama = sesi
     ? h('section', { class: 'sampul' },
       h('h1', {}, `${judulTes(sesi)} belum selesai`),
       h('p', {}, `Sisa waktu ${tulisJam(sisaMs(sesi))}. Anda sudah menjawab ${hitungJawaban(sesi).dijawab} dari ${sesi.soal.length} soal. Waktu terus berjalan.`),
       h('a', { class: 'tombol tombol-utama tombol-besar', href: '#/ujian' }, 'Lanjutkan ujian'))
-    : h('section', { class: 'sampul' },
-      h('p', { class: 'mundur' }, hitungMundur(data.profil.tanggalSkd)),
-      h('h1', {}, pemula ? 'Latihan tes CPNS seperti ujian aslinya' : `Lanjut ke ${judul}`),
-      h('p', {}, `${jumlah} soal, ${menitUjian(data.profil.formasi, data.profil.netra)} menit. Setelah selesai, nilai dan pembahasannya langsung keluar.`),
-      h('a', { class: 'tombol tombol-utama tombol-besar', href: `#/mulai/${kunci}` }, `Mulai ujian ${judul}`),
-      h('p', { class: 'sampul-kecil' }, pemula ? 'Baru pertama kali? ' : 'Waktunya sedikit? ', h('a', { href: '#/mulai/kilat' }, 'Coba tes singkat, 22 soal')));
+    : pernah
+      ? belajarHariIni(data, kini, mundur, paket, menit)
+      : h('section', { class: 'sampul' },
+        h('p', { class: 'mundur' }, mundur),
+        h('h1', {}, 'Latihan tes CPNS seperti ujian aslinya'),
+        h('p', {}, `${infoTes(`paket-${paket}`).jumlah} soal, ${menit} menit. Setelah selesai, nilai dan pembahasannya langsung keluar.`),
+        h('a', { class: 'tombol tombol-utama tombol-besar', href: `#/mulai/paket-${paket}` }, `Mulai ujian Paket ${paket}`),
+        h('p', { class: 'sampul-kecil' }, 'Baru pertama kali? ', h('a', { href: '#/mulai/kilat' }, 'Coba tes singkat, 22 soal')));
 
   const pasang = h('p', { class: 'pasang', hidden: !petunjukPasang.acara },
     h('button', { type: 'button', class: 'tombol', onclick: async () => {
@@ -71,9 +110,11 @@ export function tampilBeranda() {
 
   const el = h('div', { class: 'halaman beranda' },
     utama,
+    !sesi && persiapanTes(data.profil.tanggalSkd, kini),
+    petunjukIphone(pernah),
     h('nav', { class: 'pilihan', 'aria-label': 'Latihan' },
-      siap > 0 && barisPilihan({ rute: 'latihan/ulang', judul: 'Ulangi soal yang salah', uraian: `${siap} soal siap diulang` }),
-      barisPilihan({ rute: 'latihan', judul: 'Latihan per materi', uraian: '10 soal, jawabannya langsung dibahas' })),
+      barisPilihan({ rute: 'latihan', judul: 'Latihan per materi', uraian: 'Pilih sendiri topik yang mau dipelajari' }),
+      pernah && !sesi && barisPilihan({ rute: 'mulai/kilat', judul: 'Tes singkat', uraian: '22 soal dalam 20 menit' })),
     lembarPaket(terbaik),
     pasang);
   return { el, judul: 'Beranda' };

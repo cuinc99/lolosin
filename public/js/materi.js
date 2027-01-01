@@ -1,4 +1,14 @@
 // Materi ringkas per subtopik. Ditulis sendiri mengikuti kisi-kisi KepmenPANRB 674/2026.
+import { SUBTOPIK, susunId } from './skd.js';
+
+/** Nomor soal Paket 20 yang menjadi contoh di tiap topik. Dipilih yang mudah dan langkahnya jelas. */
+const CONTOH = {
+  nasionalisme: 1, integritas: 7, 'bela-negara': 12, konsensus: 22, bahasa: 28,
+  silogisme: 3, induktif: 5, analitis: 12, berhitung: 14, deret: 21, perbandingan: 22, cerita: 29, serial: 31, analogi: 33, matriks: 34,
+  pelayanan: 3, jejaring: 10, sosbud: 18, tik: 26, profesionalisme: 31, antiradikal: 41,
+};
+/** @param {string} s subtopik */
+export const idContoh = (s) => susunId(20, SUBTOPIK[s].subtes, CONTOH[s]);
 
 export const MATERI = {
   nasionalisme: {

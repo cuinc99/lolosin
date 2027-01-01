@@ -1,10 +1,13 @@
 // Menampilkan satu soal: teks, gambar figural, dan opsi. Dipakai ujian, latihan, dan pembahasan.
 import { LABEL_OPSI } from '../skd.js';
 import { svgPokok, svgOpsi } from '../figural.js';
-import { h, svg, paragraf } from '../util.js';
+import { h, svg, paragraf, pesan, pilihSatu } from '../util.js';
 import { ikon } from '../ikon.js';
+import { simpanan } from '../konteks.js';
+import { ALASAN, SEBAB_LAPOR, kirimLaporan } from '../lapor.js';
 import { opsiTerbaik } from '../penilaian.js';
 import { uraianSoal } from './uraian.js';
+import { sibukkan } from './memuat.js';
 
 export function pokokSoal(soal) {
   return h('div', { class: 'soal-teks' },
@@ -60,6 +63,35 @@ export const pembahasanSoal = (soal, jawaban) =>
     h('h3', {}, 'Pembahasan'),
     paragraf(soal.pembahasan),
     soal.rujukan && h('p', { class: 'kecil redup' }, `Rujukan: ${soal.rujukan}`));
+
+/** Tombol kecil di bawah pembahasan. Satu ketukan membuka alasannya, satu ketukan lagi mengirim. @param {Soal} soal */
+export function laporSoal(soal) {
+  const sudah = () => h('span', { class: 'redup', tabindex: '-1' }, 'Sudah Anda laporkan. Terima kasih.');
+  if (simpanan.data.lapor.includes(soal.id)) return sudah();
+  const tombol = h('button', { type: 'button', class: 'tombol-teks', onclick: async () => {
+    const { gambar, ...lain } = ALASAN;
+    const alasan = await pilihSatu({
+      judul: 'Apa yang keliru?',
+      isi: h('p', {}, 'Yang dikirim hanya nomor soal ini dan pilihan Anda.'),
+      pilihan: soal.figural ? { ...lain, gambar } : lain,
+    });
+    if (!alasan) return;
+    const pulihkan = sibukkan(tombol, 'Mengirim laporan…');
+    const hasil = await kirimLaporan(soal.id, alasan);
+    if (hasil !== 'terkirim') {
+      pulihkan();
+      pesan(SEBAB_LAPOR[hasil]);
+      return;
+    }
+    simpanan.data.lapor.push(soal.id);
+    simpanan.simpan();
+    const ganti = sudah();
+    tombol.replaceWith(ganti);
+    ganti.focus({ preventScroll: true });
+    pesan('Laporan terkirim. Terima kasih sudah membantu.');
+  } }, 'Laporkan soal ini');
+  return tombol;
+}
 
 export function teksSalinan(soal) {
   const kunci = soal.subtes === 'TKP' ? `Poin: ${soal.bobot.map((b, i) => `${LABEL_OPSI[i]}=${b}`).join(', ')}` : `Kunci: ${LABEL_OPSI[soal.kunci]}`;

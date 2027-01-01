@@ -1,4 +1,4 @@
-// Lolosin: file statis + POST /api/analisa (Workers AI). Tanpa impor, tanpa log isi permintaan.
+// Lolosin: file statis, POST /api/analisa (Workers AI), dan POST /api/lapor (D1). Tanpa impor, tanpa log isi permintaan.
 
 const MODEL = [
   { id: '@cf/aisingapore/gemma-sea-lion-v4-27b-it', opsi: { max_tokens: 1400 } },
@@ -8,7 +8,7 @@ const MODEL = [
 const BATAS_BYTE = 4096;
 const BATAS_MS = 20000; // per model
 const LAJU = { jumlah: 6, jendela: 60000 };
-const BATAS_HARIAN = 100; // analisis AI per hari (UTC) untuk semua pengunjung, pagar biaya
+const BATAS_HARIAN = 100; // analisis AI, dan terpisah laporan soal, per hari (UTC) untuk semua pengunjung: pagar biaya
 
 const SUBTOPIK = {
   nasionalisme: 'TWK Nasionalisme', integritas: 'TWK Integritas', 'bela-negara': 'TWK Bela negara',
@@ -136,10 +136,10 @@ export class Jatah {
   }
 }
 /** Bila penghitungnya gagal, AI tidak dipanggil: peramban tetap punya analisisnya sendiri. */
-async function jatahHabis(env) {
+async function jatahHabis(env, nama) {
   if (!env.JATAH) return false;
   try {
-    return (await env.JATAH.get(env.JATAH.idFromName('harian')).fetch('https://jatah/')).status !== 204;
+    return (await env.JATAH.get(env.JATAH.idFromName(nama)).fetch('https://jatah/')).status !== 204;
   } catch {
     return true;
   }
@@ -163,19 +163,42 @@ async function bacaBadan(req) {
   return new TextDecoder().decode(await new Blob(bagian).arrayBuffer());
 }
 
-async function analisa(req, env, url) {
+/** Hanya POST JSON kecil dari situs sendiri. Hasilnya data yang lolos `periksa`, atau Response penolakan. */
+async function terima(req, env, url, periksa) {
   if (req.method !== 'POST') return gagal(405, 'metode', { Allow: 'POST' });
   const situs = req.headers.get('Sec-Fetch-Site');
   if (req.headers.get('Origin') !== url.origin || (situs && situs !== 'same-origin')) return gagal(403, 'asal');
   if (!/^application\/json\b/i.test(req.headers.get('Content-Type') || '')) return gagal(415, 'tipe');
-  if (await terlaluSering(env, req.headers.get('CF-Connecting-IP') || 'tanpa-ip', Date.now())) return gagal(429, 'laju', { 'Retry-After': '60' });
+  // Tiap jalur dihitung sendiri: melaporkan soal tidak mengurangi jatah saran AI.
+  if (await terlaluSering(env, `${url.pathname} ${req.headers.get('CF-Connecting-IP') || 'tanpa-ip'}`, Date.now())) return gagal(429, 'laju', { 'Retry-After': '60' });
   const badan = await bacaBadan(req);
   if (badan === null) return gagal(413, 'ukuran');
   let data;
   try { data = JSON.parse(badan); } catch { return gagal(400, 'json'); }
-  if (!sah(data)) return gagal(422, 'data');
+  return periksa(data) ? data : gagal(422, 'data');
+}
+
+// ---- laporan soal: hanya nomor soal dan alasan dari daftar, dijumlahkan. Tidak ada yang menunjuk ke pelapor ----
+const ID_SOAL = /^P([1-9]|1\d|20)-(TWK-(0[1-9]|[12]\d|30)|TIU-(0[1-9]|[12]\d|3[0-5])|TKP-(0[1-9]|[1-3]\d|4[0-5]))$/;
+export const sahLapor = (d) => persis(d, ['soal', 'alasan']) && typeof d.soal === 'string' && ID_SOAL.test(d.soal) && ['kunci', 'kalimat', 'bahasan', 'gambar'].includes(d.alasan);
+
+async function lapor(req, env, url) {
+  const data = await terima(req, env, url, sahLapor);
+  if (data instanceof Response) return data;
+  if (!env.LAPORAN) return gagal(503, 'laporan');
+  if (await jatahHabis(env, 'lapor')) return gagal(503, 'jatah');
+  await env.LAPORAN.batch([
+    env.LAPORAN.prepare('CREATE TABLE IF NOT EXISTS laporan (soal TEXT, alasan TEXT, jumlah INTEGER, terakhir TEXT, PRIMARY KEY (soal, alasan))'),
+    env.LAPORAN.prepare('INSERT INTO laporan VALUES (?, ?, 1, date()) ON CONFLICT DO UPDATE SET jumlah = jumlah + 1, terakhir = date()').bind(data.soal, data.alasan),
+  ]);
+  return json({ diterima: true });
+}
+
+async function analisa(req, env, url) {
+  const data = await terima(req, env, url, sah);
+  if (data instanceof Response) return data;
   if (!env.AI) return gagal(503, 'ai');
-  if (await jatahHabis(env)) return gagal(503, 'jatah');
+  if (await jatahHabis(env, 'harian')) return gagal(503, 'jatah');
 
   const messages = susunPesan(data);
   const dikirim = new Set(data.subtopik.map((x) => x.s));
@@ -191,8 +214,9 @@ async function analisa(req, env, url) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === '/api/analisa') {
-      try { return await analisa(req, env, url); } catch { return gagal(500, 'server'); }
+    const jalur = { '/api/analisa': analisa, '/api/lapor': lapor }[url.pathname];
+    if (jalur) {
+      try { return await jalur(req, env, url); } catch { return gagal(500, 'server'); }
     }
     if (url.pathname.startsWith('/api/')) return gagal(404, 'tidak-ada');
     return denganHeader(await env.ASSETS.fetch(req));

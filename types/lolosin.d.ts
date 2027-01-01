@@ -122,6 +122,10 @@ interface DataPengguna {
   /** Berapa kali tiap soal pernah tampil. */
   tampil: Record<string, number>;
   catatan: Catatan[];
+  /** Id soal yang sudah dilaporkan keliru dari perangkat ini. */
+  lapor: string[];
+  /** Kapan cadangan terakhir dibuat (milidetik); 0 berarti belum pernah. */
+  cadangan: number;
 }
 
 /** Keluaran setiap fungsi tampilan di public/js/tampilan/. */

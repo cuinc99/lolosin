@@ -17,6 +17,7 @@
     "semua": "npm run cek && npm run e2e",
     "predeploy": "npm run semua",
     "deploy": "wrangler deploy",
+    "laporan": "wrangler d1 execute LAPORAN --remote --command \"SELECT soal, alasan, jumlah, terakhir FROM laporan ORDER BY jumlah DESC, terakhir DESC LIMIT 50\"",
     "siapkan": "playwright install chromium",
     "prepare": "git config core.hooksPath .githooks"
   },

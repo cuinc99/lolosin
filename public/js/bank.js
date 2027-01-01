@@ -71,8 +71,8 @@ export function kuota(skala, rng = Math.random) {
  * Soal yang paling jarang muncul didahulukan, lalu dari paket bernomor besar. Dengan begitu paket
  * awal tetap segar untuk ujian simulasi, dan hanya sedikit berkas yang perlu diambil.
  */
-function pilih(s, jumlah, tampil, rng) {
-  return acakUrut(idSubtopik(s), rng)
+function pilih(s, jumlah, tampil, rng, kecuali = []) {
+  return acakUrut(idSubtopik(s).filter((id) => !kecuali.includes(id)), rng)
     .sort((a, b) => (tampil[a] || 0) - (tampil[b] || 0) || uraiId(b).paket - uraiId(a).paket)
     .slice(0, jumlah);
 }
@@ -83,9 +83,9 @@ export function soalSingkat({ skala = 0.2, tampil = {}, rng = Math.random } = {}
   return URUTAN_SUBTOPIK.flatMap((s) => pilih(s, porsi[s], tampil, rng));
 }
 
-/** Soal latihan, dibagi rata ke semua subtopik yang diminta. @param {{ subtopik: string[], jumlah: number, tampil?: Record<string, number>, rng?: () => number }} p */
-export function soalLatihan({ subtopik, jumlah, tampil = {}, rng = Math.random }) {
+/** Soal latihan, dibagi rata ke semua subtopik yang diminta. @param {{ subtopik: string[], jumlah: number, tampil?: Record<string, number>, kecuali?: string[], rng?: () => number }} p */
+export function soalLatihan({ subtopik, jumlah, tampil = {}, kecuali = [], rng = Math.random }) {
   const urut = acakUrut(subtopik, rng);
   const porsi = urut.map((_, i) => Math.floor(jumlah / urut.length) + (i < jumlah % urut.length ? 1 : 0));
-  return acakUrut(urut.flatMap((s, i) => pilih(s, porsi[i], tampil, rng)), rng);
+  return acakUrut(urut.flatMap((s, i) => pilih(s, porsi[i], tampil, rng, kecuali)), rng);
 }

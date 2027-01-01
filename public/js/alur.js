@@ -55,6 +55,8 @@ export async function selesaikanTes(sesi) {
   });
   data.riwayat.push(riwayat);
   simpanan.tutupUjian(sesi);
+  // Meminta peramban tidak membuang data ini saat memori perangkat menipis. Ditolak pun tidak apa-apa.
+  globalThis.navigator?.storage?.persist?.().catch(() => {});
   return riwayat;
 }
 

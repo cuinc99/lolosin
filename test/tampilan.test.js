@@ -69,7 +69,7 @@ async function render(berkas, nama, ...arg) {
 
 const LAYAR_UMUM = [
   ['beranda', 'tampilBeranda'], ['latihan', 'tampilLatihan'], ['latihan', 'tampilLatihan', 'TKP'],
-  ['latihan', 'tampilLatihan', 'fokus', 'matriks'], ['latihan', 'tampilLatihan', 'fokus', 'TWK'], ['latihan', 'tampilLatihan', 'ulang'],
+  ['latihan', 'tampilLatihan', 'fokus', 'matriks'], ['latihan', 'tampilLatihan', 'fokus', 'TWK'], ['latihan', 'tampilLatihan', 'ulang'], ['latihan', 'tampilLatihan', 'hari-ini'],
   ['riwayat', 'tampilRiwayat'], ['materi', 'tampilMateri'], ['materi', 'tampilMateri', 'deret'],
   ['pengaturan', 'tampilPengaturan'], ['info', 'tampilInfo'],
   ['persiapan', 'tampilPersiapan', 'paket-1'], ['persiapan', 'tampilPersiapan', 'paket-20'], ['persiapan', 'tampilPersiapan', 'kilat'],

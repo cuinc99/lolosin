@@ -105,30 +105,50 @@ let nomorDialog = 0;
 /** Sama dengan lama transisi tutup `.dialog` di gaya.css. */
 const LAMA_TUTUP = 160;
 /**
- * Dialog dengan dua tombol. Hasilnya true (`ya`), false (`tidak`), atau null bila ditutup dengan Esc.
- * `bahaya` (menghapus) dan `tetap` (tidak bisa diulang) memulai fokus di tombol `tidak`, supaya Enter tidak langsung menjalankannya.
- * @param {{ judul: string, isi: any, ya: string, tidak?: string, bahaya?: boolean, tetap?: boolean }} p
- * @returns {Promise<boolean|null>}
+ * Kerangka dialog. Hasilnya nilai tombol yang ditekan, atau '' bila ditutup dengan Esc.
+ * @param {string} judul @param {any} isi
+ * @param {{ nilai: string, teks: string, kelas?: string, awal?: boolean }[]} tombol `awal`: tombol yang langsung berfokus
+ * @param {string} [kelas] kelas pembungkus tombol
+ * @returns {Promise<string>}
  */
-export function tanya({ judul, isi, ya, tidak, bahaya, tetap }) {
+function dialog(judul, isi, tombol, kelas = 'dialog-tombol') {
   return new Promise((selesai) => {
     const id = `judul-dialog-${++nomorDialog}`; // dialog lama masih memudar saat yang berikutnya dibuka
     const d = h('dialog', { class: 'dialog', 'aria-labelledby': id },
       h('h2', { id }, judul),
-      h('div', { class: 'dialog-isi' }, isi),
-      h('div', { class: 'dialog-tombol' },
-        h('button', { type: 'button', class: bahaya ? 'tombol tombol-bahaya' : 'tombol tombol-utama', onclick: () => d.close('ya') }, ya),
-        tidak && h('button', { type: 'button', class: 'tombol', autofocus: Boolean(bahaya || tetap), onclick: () => d.close('tidak') }, tidak)));
+      isi && h('div', { class: 'dialog-isi' }, isi),
+      h('div', { class: kelas }, tombol.map((t) =>
+        h('button', { type: 'button', class: `tombol ${t.kelas ?? ''}`.trim(), autofocus: Boolean(t.awal), onclick: () => d.close(t.nilai) }, t.teks))));
     d.addEventListener('close', () => {
       d.inert = true; // masih terlihat sebentar selama memudar, tetapi sudah bukan dialog bagi siapa pun
       d.setAttribute('aria-hidden', 'true');
       setTimeout(() => d.remove(), LAMA_TUTUP);
-      selesai(d.returnValue ? d.returnValue === 'ya' : null);
+      selesai(d.returnValue);
     });
     document.body.append(d);
     d.showModal();
   });
 }
+
+/**
+ * Satu ketukan memilih satu jawaban. Hasilnya kunci pilihannya, atau null bila batal.
+ * @param {{ judul: string, isi?: any, pilihan: Record<string, string> }} p @returns {Promise<string|null>}
+ */
+export const pilihSatu = ({ judul, isi, pilihan }) =>
+  dialog(judul, isi, [...Object.entries(pilihan).map(([nilai, teks]) => ({ nilai, teks })), { nilai: '', teks: 'Batal', kelas: 'tombol-batal', awal: true }], 'dialog-pilihan')
+    .then((x) => x || null);
+
+/**
+ * Dialog dengan dua tombol. Hasilnya true (`ya`), false (`tidak`), atau null bila ditutup dengan Esc.
+ * `bahaya` (menghapus) dan `tetap` (tidak bisa diulang) memulai fokus di tombol `tidak`, supaya Enter tidak langsung menjalankannya.
+ * @param {{ judul: string, isi: any, ya: string, tidak?: string, bahaya?: boolean, tetap?: boolean }} p
+ * @returns {Promise<boolean|null>}
+ */
+export const tanya = ({ judul, isi, ya, tidak, bahaya, tetap }) =>
+  dialog(judul, isi, [
+    { nilai: 'ya', teks: ya, kelas: bahaya ? 'tombol-bahaya' : 'tombol-utama' },
+    ...(tidak ? [{ nilai: 'tidak', teks: tidak, awal: Boolean(bahaya || tetap) }] : []),
+  ]).then((x) => (x ? x === 'ya' : null));
 
 export function unduh(nama, isi, tipe = 'application/json') {
   const url = URL.createObjectURL(new Blob([isi], { type: tipe }));

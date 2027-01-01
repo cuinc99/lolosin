@@ -13,6 +13,14 @@ const JADWAL = [
   ['SKB dengan CAT', '30 Maret – 6 April 2027'],
 ];
 
+export const HARI_TES = [
+  'Datang paling lambat 60 menit sebelum jadwal. Peserta yang terlambat dinyatakan gugur.',
+  'Bawa KTP dan kartu peserta ujian.',
+  'Pakai baju rapi dan sepatu. Kaos, celana jin, dan sandal tidak boleh.',
+  'HP, jam tangan, kalkulator, dan catatan tidak boleh dibawa masuk. Hanya pensil kayu yang boleh.',
+  'Instansi bisa menambah aturan. Baca pengumuman instansi yang Anda lamar.',
+];
+
 export function tampilInfo() {
   return {
     judul: 'Tentang tes SKD',
@@ -36,17 +44,12 @@ export function tampilInfo() {
       h('section', { class: 'bagian' }, h('h2', {}, 'Jadwal'),
         h('ul', {}, JADWAL.map(([a, b]) => h('li', {}, h('b', {}, `${a}: `), b)))),
       h('section', { class: 'bagian' }, h('h2', {}, 'Pada hari tes'),
-        h('ul', {},
-          h('li', {}, 'Datang paling lambat 60 menit sebelum jadwal. Peserta yang terlambat dinyatakan gugur.'),
-          h('li', {}, 'Bawa KTP dan kartu peserta ujian.'),
-          h('li', {}, 'Pakai baju rapi dan sepatu. Kaos, celana jin, dan sandal tidak boleh.'),
-          h('li', {}, 'HP, jam tangan, kalkulator, dan catatan tidak boleh dibawa masuk. Hanya pensil kayu yang boleh.'),
-          h('li', {}, 'Instansi bisa menambah aturan. Baca pengumuman instansi yang Anda lamar.'))),
+        h('ul', {}, HARI_TES.map((x) => h('li', {}, x)))),
       h('section', { class: 'bagian' }, h('h2', {}, 'Data Anda di Lolosin'),
-        h('p', {}, 'Tidak ada akun, iklan, atau pelacak. Jawaban, nilai, dan catatan hanya disimpan di perangkat ini. Hanya bila Anda menekan "Minta saran AI", angka hasil tes dikirim ke server Lolosin untuk diproses, tanpa nama dan tanpa jawaban Anda. Isinya tidak dicatat di server.')),
+        h('p', {}, 'Tidak ada akun, iklan, atau pelacak. Jawaban, nilai, dan catatan hanya disimpan di perangkat ini. Hanya bila Anda menekan "Minta saran AI", angka hasil tes dikirim ke server Lolosin untuk diproses, tanpa nama dan tanpa jawaban Anda. Isinya tidak dicatat di server. Bila Anda menekan "Laporkan soal ini", yang dikirim hanya nomor soal dan alasannya.')),
       h('section', { class: 'bagian' }, h('h2', {}, 'Dari mana soalnya?'),
         h('p', {}, `Ada ${JUMLAH_BANK.toLocaleString('id-ID')} soal, disusun sendiri mengikuti kisi-kisi resmi 2026 serta pola dan topik yang diceritakan peserta tes tahun-tahun sebelumnya. Ini bukan bocoran dan bukan salinan soal asli. Pembagian soal per topik adalah perkiraan sendiri karena keputusan menteri hanya menetapkan jumlah per bagian.`),
-        h('p', {}, 'Menemukan soal yang keliru? Tekan "Salin soal" di pembahasan; nomor soalnya ikut tersalin sehingga mudah dilaporkan atau didiskusikan.')),
+        h('p', {}, 'Menemukan soal yang keliru? Tekan "Laporkan soal ini" di bawah pembahasannya. Laporannya dipakai untuk memperbaiki soal.')),
       h('section', { class: 'bagian' }, h('h2', {}, 'Sumber'),
         h('p', {}, 'Lolosin adalah simulasi latihan, bukan aplikasi resmi BKN atau pemerintah. Angka di halaman ini diperiksa pada 24 Desember 2026. Pengumuman resmi instansi selalu lebih berwenang.'),
         h('ul', {},

@@ -262,7 +262,7 @@ test('data dari versi lama tetap terbaca, dan alamat catatan lama dialihkan', as
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap');
 });
 
-const HALAMAN = ['', 'mulai/paket-1', 'mulai/kilat', 'latihan', 'latihan/TKP', 'latihan/fokus/serial', 'latihan/ulang', 'riwayat', 'materi/deret', 'pengaturan', 'info'];
+const HALAMAN = ['', 'mulai/paket-1', 'mulai/kilat', 'latihan', 'latihan/TKP', 'latihan/fokus/serial', 'latihan/ulang', 'latihan/hari-ini', 'riwayat', 'materi/deret', 'pengaturan', 'info'];
 for (const rute of HALAMAN) {
   test(`halaman "${rute || 'beranda'}" terbuka dan tidak melebar, juga di layar sempit dengan huruf terbesar`, async ({ page }) => {
     // clientWidth, bukan innerWidth: di ponsel innerWidth ikut melebar bersama isi yang meluber.

@@ -132,7 +132,7 @@ Peringkat, jumlah unduhan, dan ulasan dibaca di halaman Google Play Indonesia pa
 | Keluhan atau celah | Jawaban Lolosin |
 |---|---|
 | Harus daftar, bayar, atau menonton iklan | tanpa akun, tanpa iklan; data hanya di peramban |
-| Kunci salah dan pembahasan tipis | setiap soal punya pembahasan; TWK dan TIU dijawab ulang tanpa melihat kunci; tombol "Salin soal" menyalin soal beserta nomornya untuk didiskusikan |
+| Kunci salah dan pembahasan tipis | setiap soal punya pembahasan; TWK dan TIU dijawab ulang tanpa melihat kunci; tombol "Laporkan soal ini" mengirim nomor soal yang keliru, dan "Salin soal" menyalinnya untuk didiskusikan |
 | Soal tidak sesuai kisi-kisi terbaru | subtopik persis Lampiran I KepmenPANRB 674/2026 |
 | Nilai keluar, lalu tidak tahu harus belajar apa | halaman nilai menunjuk paling banyak tiga topik untuk dipelajari dulu, lengkap dengan materi dan latihannya |
 | Analisa AI bisa salah atau mati | topik yang perlu dipelajari dihitung dari nilai, tanpa AI; saran AI hanya tambahan yang diminta dengan satu tombol |

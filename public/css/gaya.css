@@ -244,15 +244,16 @@ textarea { min-height: 7rem; resize: vertical; line-height: 1.5; }
 
 .lipat { background: var(--kertas); border: 1px solid transparent; border-radius: var(--rad); box-shadow: var(--bayang); padding: 0 1.15rem; }
 .lipat + .lipat { margin-top: 0.75rem; }
-.lipat summary, .lipat-kecil summary { display: flex; align-items: center; gap: 0.6rem; min-height: 3.4rem; cursor: pointer; font-weight: 600; list-style: none; }
-.lipat summary::-webkit-details-marker, .lipat-kecil summary::-webkit-details-marker { display: none; }
-.lipat summary::after, .lipat-kecil summary::after { content: ""; width: 0.55em; height: 0.55em; margin: -0.25em 0.2em 0; border: solid var(--biru); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s var(--lembut), margin 0.2s var(--lembut); }
-.lipat summary::after { margin-left: auto; }
-.lipat summary:active, .lipat-kecil summary:active { opacity: 0.6; }
+.lipat > summary, .lipat-kecil summary { display: flex; align-items: center; gap: 0.6rem; min-height: 3.4rem; cursor: pointer; font-weight: 600; list-style: none; }
+.lipat > summary::-webkit-details-marker, .lipat-kecil summary::-webkit-details-marker { display: none; }
+.lipat > summary::after, .lipat-kecil summary::after { content: ""; width: 0.55em; height: 0.55em; margin: -0.25em 0.2em 0; border: solid var(--biru); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s var(--lembut), margin 0.2s var(--lembut); }
+.lipat > summary::after { margin-left: auto; }
+.lipat > summary { padding: 0.7rem 0; line-height: 1.35; }
+.lipat > summary:active, .lipat-kecil summary:active { opacity: 0.6; }
 /* Terpisah dari aturan lain: peramban yang belum mengenalnya membuang seluruh baris dan membuka tanpa gerak. */
 .lipat::details-content, .lipat-kecil::details-content { height: 0; overflow-y: clip; opacity: 0; transition: height 0.22s var(--lembut), opacity 0.22s, content-visibility 0.22s allow-discrete; }
 .lipat[open]::details-content, .lipat-kecil[open]::details-content { height: auto; opacity: 1; }
-.lipat[open] summary::after, .lipat-kecil[open] summary::after { rotate: 225deg; margin-top: 0.25em; }
+.lipat[open] > summary::after, .lipat-kecil[open] summary::after { rotate: 225deg; margin-top: 0.25em; }
 .lipat-kecil summary { min-height: 48px; color: var(--redup); font-size: 0.89rem; }
 .lipat[open] { padding-bottom: 0.6rem; }
 .tulisan { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -273,7 +274,10 @@ textarea { min-height: 7rem; resize: vertical; line-height: 1.5; }
 }
 .dialog-isi > :last-child { margin-bottom: 0; }
 .dialog-tombol { display: grid; gap: 0.7rem; margin-top: 1.3rem; }
-.dialog-tombol .tombol { min-height: 3.2rem; }
+.dialog-tombol .tombol, .dialog-pilihan .tombol { min-height: 3.2rem; }
+.dialog-pilihan { display: grid; gap: 0.6rem; margin-top: 1.1rem; }
+.dialog-pilihan .tombol { justify-content: flex-start; text-align: left; }
+.dialog-pilihan .tombol-batal { justify-content: center; border-color: transparent; background: none; }
 .pesan-wadah { position: fixed; inset: auto 1rem calc(var(--menu-bawah) + 1rem); z-index: 40; display: grid; justify-items: center; gap: 0.5rem; pointer-events: none; }
 /* Di layar ujian pesan naik ke atas bilah tombol, supaya "Simpan dan Lanjutkan" tetap bisa ditekan. */
 body:not(.ada-menu) > .pesan-wadah { --menu-bawah: calc(4.9rem + env(safe-area-inset-bottom)); }
@@ -285,6 +289,8 @@ body:not(.ada-menu) > .pesan-wadah { --menu-bawah: calc(4.9rem + env(safe-area-i
 .sampul h1 { font-size: 1.7rem; }
 .sampul a:not(.tombol) { color: inherit; font-weight: 600; }
 .sampul .tombol { margin-top: 1.1rem; }
+.sampul ul { margin: -0.4rem 0 0; }
+.sampul li { margin: 0.15rem 0; }
 .sampul :focus-visible { outline-color: var(--kuning); }
 .sampul > :last-child { margin-bottom: 0; }
 .mundur { font-size: 0.95rem; }
@@ -302,6 +308,13 @@ body:not(.ada-menu) > .pesan-wadah { --menu-bawah: calc(4.9rem + env(safe-area-i
 .lembar-isi a:active .bulat { background: var(--biru-muda); scale: 0.94; }
 .lembar-isi .terisi .bulat { background: var(--pensil); border-color: var(--pensil); color: var(--di-pensil); }
 .pasang { display: grid; gap: 0.5rem; justify-items: start; }
+.pasang-langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.pasang-langkah li { display: flex; align-items: flex-start; gap: 0.8rem; margin: 0; }
+.pasang-langkah li > div { flex: 1; min-width: 0; padding-top: 0.35rem; }
+.pasang-gambar { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: var(--rad-dalam); background: var(--biru-muda); color: var(--biru); }
+/* Keterangan tepat di bawah tombolnya. */
+.keterangan { margin: 0.5rem 0 0; }
+.tumpuk > .keterangan { margin: -0.35rem 0 0.4rem; }
 
 /* ---- nilai ---- */
 .vonis { border-radius: 20px; padding: 1.35rem 1.25rem; background: var(--biru-muda); }
@@ -342,7 +355,7 @@ figure svg { display: block; width: 100%; height: auto; }
 .figural svg { display: block; width: 100%; height: auto; max-width: 30rem; }
 .figural-analogi svg { max-width: 22rem; }
 .figural-matriks svg { max-width: 15rem; }
-.opsi { display: grid; gap: 0.6rem; }
+.opsi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; } /* minmax: kata panjang dipatahkan, bukan melebarkan layar */
 .opsi-baris {
   position: relative; display: flex; align-items: center; gap: 0.8rem;
   min-height: 3.5rem; padding: 0.55rem 0.8rem 0.55rem 0.6rem;
@@ -432,6 +445,10 @@ figure svg { display: block; width: 100%; height: auto; }
 .saringan .ruas button { min-width: 44px; overflow-wrap: anywhere; }
 .soal-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; margin-bottom: 0.9rem; }
 .soal-kepala h2 { margin: 0; }
+.pembahasan + .soal-kaki { margin-top: 0.4rem; }
+.contoh { padding-bottom: 0.4rem; }
+.soal-kaki .tunggu { margin-right: 0.4em; }
+.soal-kaki .redup { padding: 0.7rem 0; }
 .soal-kaki { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin: 0.9rem 0 0; max-width: none; }
 .soal-kaki a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
 .saringan { display: grid; gap: 0.6rem; }
@@ -520,7 +537,7 @@ figure svg { display: block; width: 100%; height: auto; }
   .kembali a:hover .ikon { translate: -3px 0; }
   .pilihan-baris:hover > .ikon { translate: 3px 0; }
   .ruas-radio label:hover span { border-color: var(--biru); }
-  .lipat summary:hover, .lipat-kecil summary:hover { color: var(--biru); }
+  .lipat > summary:hover, .lipat-kecil summary:hover { color: var(--biru); }
   .uraian-huruf button:hover:not([aria-pressed="true"]) { background: var(--biru-muda); }
   .pilihan-baris:hover, .menu a:hover { background: var(--biru-muda); }
   .lembar-isi a:hover .bulat { background: var(--biru-muda); }

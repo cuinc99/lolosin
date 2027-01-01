@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { sah, bacaKeluaran, Jatah } from '../worker/index.js';
+import worker, { sah, sahLapor, bacaKeluaran, Jatah } from '../worker/index.js';
 
 const ASAL = 'https://lolosin.contoh';
 const KIRIMAN = {
@@ -165,4 +165,52 @@ test('jatah harian: penghitung yang rusak menahan pemanggilan AI', async () => {
   const AI = ai({ response: JSON.stringify(JAWABAN) });
   assert.deepEqual(await kode(await worker.fetch(minta(), { AI, ASSETS, JATAH })), [503, 'jatah']);
   assert.equal(AI.panggilan.length, 0);
+});
+
+// ---- /api/lapor ----
+const LAPOR = { soal: 'P4-TWK-01', alasan: 'kunci' };
+const mintaLapor = (isi = LAPOR, { header = {}, alamat = `10.1.0.${++ip}`, method = 'POST' } = {}) =>
+  new Request(`${ASAL}/api/lapor`, { method, headers: { Origin: ASAL, 'Content-Type': 'application/json', 'CF-Connecting-IP': alamat, ...header }, body: method === 'GET' ? undefined : JSON.stringify(isi) });
+/** D1 tiruan: hanya mencatat perintah dan nilainya. */
+function d1() {
+  const ditulis = [];
+  const siap = (sql) => ({ sql, nilai: [], bind(...nilai) { return { ...this, nilai }; } });
+  return { ditulis, prepare: siap, batch: async (x) => { ditulis.push(...x.filter((p) => p.nilai.length)); } };
+}
+
+test('laporan soal: yang disimpan hanya nomor soal dan alasannya', async () => {
+  const LAPORAN = d1();
+  const res = await worker.fetch(mintaLapor(), { LAPORAN, ASSETS });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { diterima: true });
+  assert.deepEqual(LAPORAN.ditulis.map((p) => p.nilai), [['P4-TWK-01', 'kunci']]);
+});
+
+test('laporan soal: isi lain, asal lain, dan metode lain ditolak tanpa menulis', async () => {
+  for (const x of [null, {}, [], { soal: 'P4-TWK-01' }, { ...LAPOR, nama: 'x' }, { ...LAPOR, alasan: 'iseng' }, { ...LAPOR, alasan: 'toString' }, { ...LAPOR, soal: 'P21-TWK-01' }, { ...LAPOR, soal: 'P4-TWK-31' }, { ...LAPOR, soal: ['P4-TWK-01'] }]) {
+    assert.equal(sahLapor(x), false, JSON.stringify(x));
+  }
+  const LAPORAN = d1();
+  assert.deepEqual(await kode(await worker.fetch(mintaLapor({ ...LAPOR, alasan: 'iseng' }), { LAPORAN, ASSETS })), [422, 'data']);
+  assert.deepEqual(await kode(await worker.fetch(mintaLapor(LAPOR, { header: { Origin: 'https://situs.lain' } }), { LAPORAN, ASSETS })), [403, 'asal']);
+  assert.deepEqual(await kode(await worker.fetch(mintaLapor(null, { method: 'GET' }), { LAPORAN, ASSETS })), [405, 'metode']);
+  assert.equal(LAPORAN.ditulis.length, 0);
+});
+
+test('laporan soal: database tidak ada, rusak, atau jatah habis tidak menjatuhkan Worker', async () => {
+  assert.deepEqual(await kode(await worker.fetch(mintaLapor(), { ASSETS })), [503, 'laporan']);
+  assert.deepEqual(await kode(await worker.fetch(mintaLapor(), { ASSETS, LAPORAN: { ...d1(), batch: async () => { throw new Error('rusak'); } } })), [500, 'server']);
+  const nama = [];
+  const JATAH = { idFromName: (n) => nama.push(n), get: () => ({ fetch: async () => new Response(null, { status: 429 }) }) };
+  const LAPORAN = d1();
+  assert.deepEqual(await kode(await worker.fetch(mintaLapor(), { ASSETS, LAPORAN, JATAH })), [503, 'jatah']);
+  assert.deepEqual([nama, LAPORAN.ditulis.length], [['lapor'], 0]); // terpisah dari jatah AI, 'harian'
+});
+
+test('laporan soal tidak mengurangi batas laju saran AI', async () => {
+  const env = { AI: ai({ response: JAWABAN }), ASSETS, LAPORAN: d1() };
+  const alamat = '192.0.2.9';
+  for (let i = 0; i < 6; i++) assert.equal((await worker.fetch(mintaLapor(LAPOR, { alamat }), env)).status, 200);
+  assert.deepEqual(await kode(await worker.fetch(mintaLapor(LAPOR, { alamat }), env)), [429, 'laju']);
+  assert.equal((await worker.fetch(minta(KIRIMAN, { alamat }), env)).status, 200);
 });

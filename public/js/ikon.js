@@ -11,6 +11,9 @@ const GAMBAR = {
   benar: '<path d="m5 12.500 4.700 4.700L19 7.500"/>',
   salah: '<path d="m6.500 6.500 11 11"/><path d="m17.500 6.500-11 11"/>',
   ulang: '<path d="M5 12a7 7 0 1 0 2.300-5.200"/><path d="M4.700 4.500 7.300 7l-2.600 2.600"/>',
+  bagikan: '<path d="M12 14.500V3.500"/><path d="M8.300 7 12 3.300 15.700 7"/><path d="M8.500 10H6v10.500h12V10h-2.500"/>',
+  tambah: '<rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M12 8.300v7.400"/><path d="M8.300 12h7.400"/>',
+  kirim: '<path d="M20.500 3.500 10.300 13.700"/><path d="m20.500 3.500-6.300 17-3.900-6.800-6.800-3.900z"/>',
 };
 
 /** @param {keyof typeof GAMBAR} nama */

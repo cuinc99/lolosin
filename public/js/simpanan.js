@@ -10,6 +10,7 @@ const KUNCI_RUSAK = 'lolosin:rusak';
 const MAKS_RIWAYAT = 150;
 const MAKS_LATIHAN = 300;
 const MAKS_CATATAN = 60;
+const MAKS_LAPOR = 500;
 // Persis id yang ada di bank: paket 1-20, TWK 01-30, TIU 01-35, TKP 01-45.
 export const POLA_ID = /^P([1-9]|1\d|20)-(TWK-(0[1-9]|[12]\d|30)|TIU-(0[1-9]|[12]\d|3[0-5])|TKP-(0[1-9]|[1-3]\d|4[0-5]))$/;
 
@@ -23,6 +24,8 @@ export const dataBawaan = () => ({
   ulang: {},
   tampil: {},
   catatan: [],
+  lapor: [],
+  cadangan: 0,
 });
 
 // ---- penyaring kecil ----
@@ -160,6 +163,8 @@ export function rapikan(mentah) {
   d.catatan = pangkasCatatan(saring(o.catatan, rapikanCatatan, Infinity).filter(berisi).sort((a, b) => a.dibuat - b.dibuat));
   d.ulang = rapikanUlang(o.ulang);
   d.tampil = rapikanTampil(o.tampil);
+  d.lapor = [...new Set(lar(o.lapor).filter((id) => typeof id === 'string' && POLA_ID.test(id)))].slice(-MAKS_LAPOR);
+  d.cadangan = angka(o.cadangan, 0, 1e14);
   dibuang += Object.keys(obj(o.ulang)).length - Object.keys(d.ulang).length;
   return { data: d, dibuang };
 }
@@ -223,6 +228,7 @@ export function gabung(lama, baru) {
     catatan: satukan(lama.catatan, baru.catatan),
     latihan: [...lama.latihan, ...baru.latihan.filter((x) => !latihan.has(JSON.stringify(x)))].sort((a, b) => a.t.localeCompare(b.t)),
     ulang,
+    lapor: [...lama.lapor, ...baru.lapor],
   }).data;
 }
 
@@ -231,6 +237,9 @@ export function pakaiCadangan(lama, baru) {
   const kosong = ![lama.riwayat, lama.catatan, lama.latihan, Object.keys(lama.ulang), Object.keys(lama.tampil)].some((x) => x.length);
   return kosong ? baru : gabung(lama, baru);
 }
+
+/** Banyaknya nilai tes yang belum masuk cadangan mana pun. @param {DataPengguna} data */
+export const belumDicadangkan = (data) => data.riwayat.filter((r) => r.selesai > data.cadangan).length;
 
 // ---- simpanan ----
 /**
