@@ -7,6 +7,21 @@ type JenisTes = 'paket' | 'acak' | 'kilat';
 /** Indeks opsi 0-4, atau null bila kosong. */
 type Jawaban = number | null;
 
+interface Uraian {
+  inti: string;
+  langkah: { judul: string; jelas: string; hitung: string[] }[];
+  jebakan?: string;
+  /** Soal hitungan: penjelasan untuk pilihan salah yang punya pola keliru. */
+  keliru?: Record<number, string>;
+  /** Soal selain hitungan: alasan untuk kelima pilihan. */
+  alasan?: Record<number, string>;
+  pola?: {
+    kotak: { posisi: number; nilai: string; kosong: boolean }[];
+    lompatan: string[];
+  }[];
+  banding?: { nama: [string, string]; p: string; q: string };
+}
+
 /** Di berkas public/soal/*.json, `paket`, `subtes`, dan `subtopik` tidak ditulis: ketiganya dibaca dari `id`. */
 interface Soal {
   /** Mis. "P1-TWK-01". Jangan diubah sesudah rilis: riwayat pengguna menyimpannya. */
@@ -24,6 +39,7 @@ interface Soal {
   /** TKP saja: poin 1-5 per opsi. */
   bobot?: number[];
   pembahasan: string;
+  uraian?: Uraian;
   rujukan?: string;
 }
 

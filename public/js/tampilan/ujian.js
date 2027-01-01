@@ -7,6 +7,7 @@ import { SUBTES, LABEL_OPSI } from '../skd.js';
 import { h, pesan, tanya, tulisJam } from '../util.js';
 import { pokokSoal, opsiSoal } from './soal.js';
 import { KUNCI_SIMPANAN } from '../simpanan.js';
+import { munculkan } from '../gerak.js';
 
 const HURUF = ['a', 'b', 'c', 'd', 'e'];
 
@@ -27,6 +28,7 @@ export async function tampilUjian() {
   let terlihat = document.visibilityState === 'visible';
   let usai = false;
   let terkunci = false;
+  let tutupTeguran; // "Pilih dulu salah satu jawaban" tidak perlu menggantung sesudah jawabannya dipilih
   const ingat = new Set(); // peringatan sisa waktu yang sudah diumumkan
 
   // ---- bagian yang diperbarui ----
@@ -83,19 +85,21 @@ export async function tampilUjian() {
     });
   }
 
-  function gambarSoal(fokus) {
+  /** @param {number} [arah] 1 ke soal sesudahnya, -1 ke soal sebelumnya; kosong berarti belum ada soal yang ditinggalkan */
+  function gambarSoal(arah) {
     const q = peta.get(sesi.soal[sesi.aktif]);
     draf = sesi.jawaban[sesi.aktif];
     elPosisi.textContent = `Soal ${sesi.aktif + 1} dari ${n}`;
     const judul = h('h1', { tabindex: '-1' }, `Soal No. ${sesi.aktif + 1}`);
+    const isi = [pokokSoal(q), opsiSoal(q, { terpilih: draf, saatPilih: (i) => { draf = i; tutupTeguran?.(); } })];
     elSoal.replaceChildren(
       h('div', { class: 'cat-judul' }, judul, h('span', { class: 'redup' }, `${q.subtes}, ${SUBTES[q.subtes].awam}`),
         h('span', { class: 'cat-huruf' },
           h('button', { type: 'button', class: 'tombol', 'aria-label': 'Perkecil huruf', onclick: () => ubahHuruf(-1) }, 'A−'),
           h('button', { type: 'button', class: 'tombol', 'aria-label': 'Perbesar huruf', onclick: () => ubahHuruf(1) }, 'A+'))),
-      pokokSoal(q),
-      opsiSoal(q, { terpilih: draf, saatPilih: (i) => { draf = i; } }));
-    if (fokus) {
+      ...isi);
+    if (arah) {
+      munculkan(isi, { dari: `${arah * 14}px 0`, lama: 160 });
       judul.focus({ preventScroll: true });
       scrollTo(0, 0);
     }
@@ -126,11 +130,13 @@ export async function tampilUjian() {
   }
 
   function buka(i) {
+    tutupTeguran?.();
     hitungDetik();
+    const arah = i < sesi.aktif ? -1 : 1;
     sesi.aktif = i;
     simpan();
     perbarui();
-    gambarSoal(true);
+    gambarSoal(arah);
   }
   async function pindah(i) {
     if (usai || terkunci || !await amankanPilihan()) return;
@@ -139,7 +145,7 @@ export async function tampilUjian() {
   function simpanLanjut() {
     if (usai || terkunci) return;
     if (draf === null) {
-      pesan('Pilih dulu salah satu jawaban, atau tekan "Lewatkan Soal Ini".');
+      tutupTeguran = pesan('Pilih dulu salah satu jawaban, atau tekan "Lewatkan Soal Ini".');
       return;
     }
     sesi.jawaban[sesi.aktif] = draf;
@@ -236,6 +242,7 @@ export async function tampilUjian() {
       r.checked = true;
       r.focus();
       draf = idx;
+      tutupTeguran?.();
     } else if (k === 'enter' && !(e.target instanceof HTMLButtonElement)) simpanLanjut();
     else if (k === 'l') lewati();
     else if (k === 'arrowleft' && e.target.type !== 'radio') pindah(Math.max(0, sesi.aktif - 1));
@@ -286,13 +293,14 @@ export async function tampilUjian() {
   }
 
   perbarui();
-  gambarSoal(false);
+  gambarSoal();
   detak();
   return {
     el,
     judul: 'Ujian',
     polos: true,
     tutup: () => {
+      tutupTeguran?.();
       if (!usai) {
         hitungDetik();
         simpan();

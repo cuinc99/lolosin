@@ -30,7 +30,7 @@ export function tampilPengaturan() {
     const f = berkas.files[0];
     berkas.value = '';
     if (!f) return;
-    status.textContent = '';
+    status.textContent = 'Membaca berkas…';
     let hasil;
     try {
       hasil = dariBerkas(await f.text());
@@ -38,6 +38,7 @@ export function tampilPengaturan() {
       status.textContent = e.message;
       return;
     }
+    status.textContent = '';
     const { data, dibuang } = hasil;
     const ya = await tanya({
       judul: 'Ambil data dari cadangan ini?',

@@ -2,7 +2,9 @@ import { simpanan, gantiRute, terapkanSetelan } from './konteks.js';
 import { KUNCI_SIMPANAN } from './simpanan.js';
 import { periksaTesHabis } from './alur.js';
 import { h, pesan } from './util.js';
-import { gambarKerangka } from './tampilan/kerangka.js';
+import { buatJejak, masukkanLayar, pudarkan } from './gerak.js';
+import { gambarKerangka, menuUtama, tandaiMenu } from './tampilan/kerangka.js';
+import { layarMemuat } from './tampilan/memuat.js';
 import { tampilBeranda, petunjukPasang } from './tampilan/beranda.js';
 import { tampilPersiapan } from './tampilan/persiapan.js';
 import { tampilUjian } from './tampilan/ujian.js';
@@ -33,8 +35,11 @@ const kepala = document.getElementById('kepala');
 const isi = document.getElementById('isi');
 const kaki = document.getElementById('kaki');
 /** @type {Tampilan} */
-let kini = null; // tampilan yang sedang terlihat
+let kini = null; // tampilan yang sedang terlihat; null selama berpindah
 let giliran = 0;
+const arahKe = buatJejak();
+/** Di bawah ini perpindahan terasa langsung; kerangka tunggu hanya akan berkedip. */
+const BATAS_TUNGGU = 180;
 
 const galat = () => ({
   judul: 'Terjadi masalah',
@@ -45,33 +50,63 @@ const galat = () => ({
       h('a', { class: 'tombol tombol-besar', href: '#/' }, 'Ke beranda'))),
 });
 
-async function tampilkan(pertama = false) {
+/** @returns {Promise<Tampilan>} */
+async function susunLayar(bagian, arg) {
+  try {
+    return await RUTE[bagian](...arg);
+  } catch (e) {
+    console.error(e);
+    return galat();
+  }
+}
+
+/** @param {Tampilan} t @param {string} bagian @param {import('./gerak.js').Arah|null} arah null: ganti di tempat tanpa gerak */
+function pasang(t, bagian, arah) {
+  gambarKerangka(kepala, kaki, bagian, Boolean(t.polos));
+  isi.replaceChildren(t.el);
+  if (arah) masukkanLayar(isi, t.el, arah, Boolean(t.polos));
+}
+
+/** @param {boolean} [diTempat] pembukaan pertama atau penyegaran: tanpa gerak dan tanpa memindahkan fokus */
+async function tampilkan(diTempat = false) {
   const nomor = ++giliran;
   const [bagian = '', ...arg] = location.hash.slice(2).split('/').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } });
   if (!Object.hasOwn(RUTE, bagian)) {
     gantiRute(Object.hasOwn(PINDAH, bagian) ? PINDAH[bagian] : '');
     return;
   }
+  const arah = arahKe(location.hash || '#/', menuUtama(bagian) && !arg.length);
   try { kini?.tutup?.(); } catch { /* tampilan lama tidak boleh menahan yang baru */ }
   kini = null;
-  let baru;
-  try {
-    baru = await RUTE[bagian](...arg);
-  } catch (e) {
-    console.error(e);
-    baru = galat();
+
+  const lama = /** @type {HTMLElement} */ (isi.firstElementChild);
+  let keluar;
+  if (!diTempat) {
+    tandaiMenu(kepala, bagian); // ketukan di menu langsung terlihat, juga bila isinya masih diambil
+    if (lama) lama.inert = true; // layar yang sudah ditutup tidak boleh menerima ketukan lagi
+    keluar = pudarkan(lama);
   }
+  let menunggu = false;
+  const jam = setTimeout(() => {
+    if (nomor !== giliran) return;
+    menunggu = true;
+    isi.setAttribute('aria-busy', 'true');
+    pasang(layarMemuat(bagian), bagian, 'isi');
+    scrollTo(0, 0);
+  }, BATAS_TUNGGU);
+  const [baru] = await Promise.all([susunLayar(bagian, arg), keluar]);
+  clearTimeout(jam);
   if (nomor !== giliran) { // pengguna sudah pindah lagi selama menunggu
     baru.tutup?.();
     return;
   }
   kini = baru;
-  gambarKerangka(kepala, kaki, bagian, Boolean(baru.polos));
-  isi.replaceChildren(baru.el);
+  isi.removeAttribute('aria-busy');
+  pasang(baru, bagian, menunggu ? 'isi' : diTempat ? null : arah);
   document.title = `${baru.judul || 'Latihan tes CPNS'} | Lolosin`;
   if (!baru.sesudah?.()) {
     scrollTo(0, 0);
-    if (!pertama) isi.focus({ preventScroll: true });
+    if (!diTempat) isi.focus({ preventScroll: true });
   }
   tawarkanVersi();
 }
@@ -87,7 +122,9 @@ addEventListener('storage', (e) => {
   if (e.key !== KUNCI_SIMPANAN.data && e.key !== null && !ujianBerganti) return;
   simpanan.muatUlang();
   terapkanSetelan();
-  if (kini && !kini.polos && !kini.tahan?.()) tampilkan(true);
+  if (!giliran) return; // aplikasi belum selesai dibuka
+  // Selama berpindah (`kini` kosong) layar barunya mungkin sudah disusun dari data lama.
+  if (!kini || (!kini.polos && !kini.tahan?.())) tampilkan(true);
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', terapkanSetelan);
 addEventListener('beforeinstallprompt', (e) => {
@@ -99,14 +136,15 @@ addEventListener('appinstalled', () => { petunjukPasang.acara = null; });
 
 // ---- pekerja layanan: pakai luring, versi baru hanya dipasang atas persetujuan ----
 /** @type {ServiceWorker} */
-let menunggu = null;
+let versiBaru = null;
 let ditawarkan = false;
 function tawarkanVersi() {
-  if (!menunggu || ditawarkan || kini?.polos) return;
+  if (!versiBaru || ditawarkan || kini?.polos) return;
   ditawarkan = true;
   pesan('Ada versi baru Lolosin.', { label: 'Perbarui', jalan: () => {
     navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-    menunggu.postMessage('pakai-versi-baru');
+    versiBaru.postMessage('pakai-versi-baru');
+    pesan('Memperbarui Lolosin…', { menunggu: true });
   } });
 }
 async function daftarkanPekerja() {
@@ -116,7 +154,7 @@ async function daftarkanPekerja() {
   const reg = await navigator.serviceWorker.register('/sw.js');
   const siap = (p) => {
     if (!p || !navigator.serviceWorker.controller) return; // pemasangan pertama tidak perlu ditawarkan
-    menunggu = p;
+    versiBaru = p;
     ditawarkan = false;
     tawarkanVersi();
   };

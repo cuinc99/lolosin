@@ -4,6 +4,7 @@ import { svgPokok, svgOpsi } from '../figural.js';
 import { h, svg, paragraf } from '../util.js';
 import { ikon } from '../ikon.js';
 import { opsiTerbaik } from '../penilaian.js';
+import { uraianSoal } from './uraian.js';
 
 export function pokokSoal(soal) {
   return h('div', { class: 'soal-teks' },
@@ -30,8 +31,8 @@ export function opsiSoal(soal, { terpilih, saatPilih = undefined, buka = false, 
       let kelas = 'opsi-baris';
       let catatan = null;
       let lambang = null;
+      if (buka) kelas += ' terbuka';
       if (buka) {
-        kelas += ' terbuka';
         if (i === terbaik) kelas += ' tepat';
         else if (milik) kelas += soal.subtes === 'TKP' && soal.bobot[i] === 4 ? ' hampir' : ' keliru';
         const bagian = [];
@@ -53,8 +54,9 @@ export function opsiSoal(soal, { terpilih, saatPilih = undefined, buka = false, 
     }));
 }
 
-export const pembahasanSoal = (soal) =>
-  h('div', { class: 'pembahasan' },
+/** @param {Soal} soal @param {Jawaban} jawaban */
+export const pembahasanSoal = (soal, jawaban) =>
+  soal.uraian ? uraianSoal(soal, jawaban) : h('div', { class: 'pembahasan' },
     h('h3', {}, 'Pembahasan'),
     paragraf(soal.pembahasan),
     soal.rujukan && h('p', { class: 'kecil redup' }, `Rujukan: ${soal.rujukan}`));

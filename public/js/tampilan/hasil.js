@@ -7,7 +7,9 @@ import { analisaAturan } from '../analisa.js';
 import { SUBTOPIK } from '../skd.js';
 import { URAIAN_AI, SEBAB } from '../ai.js';
 import { h, pesan, tanya, tulisWaktu, tulisDurasi } from '../util.js';
+import { jeda, munculkan } from '../gerak.js';
 import { batangNilai, barisPilihan, kembaliKe, tidakDitemukan } from './bagian.js';
+import { barisRangka, tandaTunggu } from './memuat.js';
 
 export async function tampilHasil(id) {
   const r = simpanan.data.riwayat.find((x) => x.id === id);
@@ -66,19 +68,48 @@ export async function tampilHasil(id) {
   return { el, judul: 'Nilai', tutup: catatan.tutup, tahan: catatan.sedangMenulis };
 }
 
+/** Kerangka tunggu tampil paling singkat selama ini, supaya kegagalan yang seketika tidak hanya berkedip. */
+const TUNGGU_MIN = 500;
+/** Sesudah ini tulisannya berganti supaya jelas prosesnya belum macet. Batas akhirnya ada di `mintaAi`. */
+const TUNGGU_LAMA = 15000;
+
 /** Saran AI hanya diminta bila pengguna menekan tombolnya; uraian datanya terbaca lebih dulu. */
 function kotakAi(r) {
-  const el = h('section', { class: 'bagian saran' });
-  const tunggu = (janji) => {
-    el.replaceChildren(h('h2', {}, 'Saran belajar dari AI'), h('p', { role: 'status' }, 'AI sedang menulis saran untuk Anda. Biasanya kurang dari satu menit.'));
-    janji.then(({ ai, sebab }) => (ai ? tampil(ai) : ajakan(SEBAB[sebab] || SEBAB.gagal)));
+  const judul = h('h2', { tabindex: '-1' }, 'Saran belajar dari AI');
+  const isi = h('div', { class: 'saran-isi' });
+  const kabar = h('p', { class: 'tersembunyi', role: 'status' }); // tetap di tempat supaya pembaca layar mendengar perubahannya
+  const el = h('section', { class: 'bagian saran' }, judul, isi, kabar);
+
+  const ganti = (...anak) => {
+    const berfokus = isi.contains(document.activeElement); // tombol yang baru ditekan akan hilang
+    isi.replaceChildren(...anak);
+    if (berfokus) judul.focus({ preventScroll: true });
   };
-  const ajakan = (galat) => el.replaceChildren(h('h2', {}, 'Saran belajar dari AI'),
+  const tunggu = async (janji) => {
+    const status = h('b', {}, 'AI sedang menulis saran…');
+    ganti(h('div', { class: 'kertas saran-tunggu' },
+      h('p', { class: 'memuat-status' }, tandaTunggu(), status),
+      barisRangka(100, 92, 64),
+      barisRangka(88, 97, 45),
+      h('p', { class: 'kecil redup' }, 'Biasanya kurang dari satu menit. Anda boleh membaca bagian lain dulu, sarannya akan muncul di sini.')));
+    isi.setAttribute('aria-busy', 'true');
+    kabar.textContent = 'AI sedang menulis saran untuk Anda. Biasanya kurang dari satu menit.';
+    munculkan(isi.firstElementChild);
+    const jam = setTimeout(() => { status.textContent = kabar.textContent = 'Masih menulis, mohon tunggu…'; }, TUNGGU_LAMA);
+    const [{ ai, sebab }] = await Promise.all([janji, jeda(TUNGGU_MIN)]);
+    clearTimeout(jam);
+    isi.removeAttribute('aria-busy');
+    kabar.textContent = ai ? 'Saran AI sudah siap.' : ''; // kegagalan dibacakan lewat role alert
+    if (ai) tampil(ai);
+    else ajakan(SEBAB[sebab] || SEBAB.gagal);
+    [...isi.children].forEach((x, i) => munculkan(x, { tunda: i * 60 }));
+  };
+  const ajakan = (galat) => ganti(
     h('p', {}, 'AI membaca angka nilai Anda, lalu menuliskan saran cara belajar.'),
     ...(galat ? [h('p', { class: 'galat', role: 'alert' }, galat)] : []),
     h('button', { type: 'button', class: 'tombol', onclick: () => tunggu(mintaSaranAi(r.id)) }, galat ? 'Coba lagi' : 'Minta saran AI'),
     h('details', { class: 'lipat-kecil' }, h('summary', {}, 'Data apa yang dikirim?'), h('p', { class: 'kecil redup' }, URAIAN_AI)));
-  const tampil = (ai) => el.replaceChildren(h('h2', {}, 'Saran belajar dari AI'),
+  const tampil = (ai) => ganti(
     h('p', {}, ai.ringkasan),
     h('ol', {}, ai.fokus.map((f) => h('li', {}, h('a', { href: `#/materi/${f.s}` }, SUBTOPIK[f.s].nama), `: ${f.saran}`))),
     ...(ai.waktu ? [h('p', {}, ai.waktu)] : []),

@@ -1,4 +1,5 @@
 // Pembantu DOM dan tanggal. Semua teks masuk sebagai node teks, tidak pernah sebagai HTML.
+import { munculkan, pudarkan } from './gerak.js';
 
 /**
  * Membuat elemen. Atribut khusus: `class`, `gaya` (CSS), dan `on...` (pendengar acara).
@@ -84,15 +85,25 @@ export function acakUrut(larik, rng = Math.random) {
 
 // ---- pesan singkat dan dialog ----
 let wadahPesan;
-/** @param {string} teks @param {{ label: string, jalan: () => void }} [aksi] */
-export function pesan(teks, aksi) {
+/**
+ * Pesan tanpa tombol hilang sendiri. Pesan `menunggu` tetap ada sampai diganti pesan lain atau halaman dimuat ulang.
+ * Hasilnya fungsi untuk menutupnya lebih awal, bila yang diminta pesan itu sudah dilakukan.
+ * @param {string} teks @param {{ label?: string, jalan?: () => void, menunggu?: boolean }} [p]
+ */
+export function pesan(teks, { label, jalan, menunggu } = {}) {
   wadahPesan ??= document.body.appendChild(h('div', { class: 'pesan-wadah', role: 'status', 'aria-live': 'polite' }));
   const el = h('div', { class: 'pesan' }, h('span', {}, teks));
-  if (aksi) el.append(h('button', { type: 'button', class: 'pesan-aksi', onclick: () => { el.remove(); aksi.jalan(); } }, aksi.label));
+  if (label) el.append(h('button', { type: 'button', class: 'pesan-aksi', onclick: () => { el.remove(); jalan(); } }, label));
   wadahPesan.replaceChildren(el);
-  if (!aksi) setTimeout(() => el.remove(), 4500);
+  munculkan(el, { dari: '0 12px' });
+  const tutup = () => pudarkan(el, 160).then(() => el.remove());
+  if (!label && !menunggu) setTimeout(tutup, 4500);
+  return tutup;
 }
 
+let nomorDialog = 0;
+/** Sama dengan lama transisi tutup `.dialog` di gaya.css. */
+const LAMA_TUTUP = 160;
 /**
  * Dialog dengan dua tombol. Hasilnya true (`ya`), false (`tidak`), atau null bila ditutup dengan Esc.
  * `bahaya` (menghapus) dan `tetap` (tidak bisa diulang) memulai fokus di tombol `tidak`, supaya Enter tidak langsung menjalankannya.
@@ -101,13 +112,19 @@ export function pesan(teks, aksi) {
  */
 export function tanya({ judul, isi, ya, tidak, bahaya, tetap }) {
   return new Promise((selesai) => {
-    const d = h('dialog', { class: 'dialog', 'aria-labelledby': 'judul-dialog' },
-      h('h2', { id: 'judul-dialog' }, judul),
+    const id = `judul-dialog-${++nomorDialog}`; // dialog lama masih memudar saat yang berikutnya dibuka
+    const d = h('dialog', { class: 'dialog', 'aria-labelledby': id },
+      h('h2', { id }, judul),
       h('div', { class: 'dialog-isi' }, isi),
       h('div', { class: 'dialog-tombol' },
         h('button', { type: 'button', class: bahaya ? 'tombol tombol-bahaya' : 'tombol tombol-utama', onclick: () => d.close('ya') }, ya),
         tidak && h('button', { type: 'button', class: 'tombol', autofocus: Boolean(bahaya || tetap), onclick: () => d.close('tidak') }, tidak)));
-    d.addEventListener('close', () => { d.remove(); selesai(d.returnValue ? d.returnValue === 'ya' : null); });
+    d.addEventListener('close', () => {
+      d.inert = true; // masih terlihat sebentar selama memudar, tetapi sudah bukan dialog bagi siapa pun
+      d.setAttribute('aria-hidden', 'true');
+      setTimeout(() => d.remove(), LAMA_TUTUP);
+      selesai(d.returnValue ? d.returnValue === 'ya' : null);
+    });
     document.body.append(d);
     d.showModal();
   });

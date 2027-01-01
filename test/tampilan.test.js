@@ -19,6 +19,7 @@ class Simpul {
   removeAttribute() {}
   addEventListener() {}
   removeEventListener() {}
+  contains() { return false; }
   querySelector() { return null; }
   querySelectorAll() { return []; }
   get firstElementChild() { return this.children[0] ?? null; }

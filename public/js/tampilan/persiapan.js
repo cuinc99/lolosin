@@ -4,6 +4,7 @@ import { infoTes, mulaiTes, selesaikanTes, judulTes } from '../alur.js';
 import { menitUjian } from '../skd.js';
 import { h, pesan, tanya } from '../util.js';
 import { isianFormasi, kembaliKe, namaFormasi } from './bagian.js';
+import { sibukkan } from './memuat.js';
 
 export function tampilPersiapan(kunci) {
   const t = infoTes(kunci);
@@ -24,8 +25,7 @@ export function tampilPersiapan(kunci) {
   perbarui();
 
   const tombol = h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: async () => {
-    tombol.disabled = true;
-    tombol.textContent = 'Menyiapkan soal…';
+    const pulihkan = sibukkan(tombol, 'Menyiapkan soal…');
     try {
       if (await mulaiTes(kunci)) {
         pergi('ujian');
@@ -34,8 +34,7 @@ export function tampilPersiapan(kunci) {
         pergi(`mulai/${kunci}`);
       }
     } catch {
-      tombol.disabled = false;
-      tombol.textContent = 'Mulai Ujian';
+      pulihkan();
       pesan('Soal belum bisa dimuat. Periksa sambungan internet, lalu tekan "Mulai Ujian" lagi.');
     }
   } }, 'Mulai Ujian');
@@ -65,7 +64,8 @@ function adaTesBerjalan(lama, kunci) {
     el: h('div', { class: 'halaman' }, h('h1', {}, `${judulTes(lama)} belum selesai`),
       h('p', { class: 'pengantar' }, 'Lanjutkan dulu, atau akhiri sekarang supaya jawaban yang sudah disimpan dinilai.'),
       h('a', { class: 'tombol tombol-utama tombol-besar', href: '#/ujian' }, 'Lanjutkan ujian'),
-      h('button', { type: 'button', class: 'tombol tombol-besar', onclick: async () => {
+      h('button', { type: 'button', class: 'tombol tombol-besar', onclick: async (e) => {
+        const tombol = e.currentTarget;
         const ya = await tanya({ judul: 'Akhiri ujian ini?', isi: h('p', {}, 'Soal yang belum dijawab bernilai 0. Hasilnya masuk ke halaman Nilai.'), ya: 'Akhiri dan lihat nilai', tidak: 'Batal', tetap: true });
         if (!ya) return;
         // Baca ulang: tab lain bisa sudah menambah jawaban, menutup ujian ini, atau memulai yang baru.
@@ -75,9 +75,11 @@ function adaTesBerjalan(lama, kunci) {
           pergi(`mulai/${kunci}`);
           return;
         }
+        const pulihkan = sibukkan(tombol, 'Menghitung nilai…');
         try {
           pergi(`hasil/${(await selesaikanTes(kini)).id}`);
         } catch {
+          pulihkan();
           pesan('Nilai belum bisa dihitung. Periksa sambungan internet, lalu coba lagi. Jawaban Anda aman.');
         }
       } }, 'Akhiri dan lihat nilai')),

@@ -8,6 +8,7 @@ import { SUBTES, SUBTOPIK, URUTAN_SUBTES, subtopikDari } from '../skd.js';
 import { h, hariIni, pesan, tulisTanggal } from '../util.js';
 import { pokokSoal, opsiSoal, pembahasanSoal } from './soal.js';
 import { barisPilihan, kembaliKe } from './bagian.js';
+import { gulirKe, munculkan } from '../gerak.js';
 
 const JUMLAH = 10;
 const TANDA = { kuat: ['Sudah kuat', 'tanda-ya'], cukup: ['Cukup', ''], lemah: ['Perlu latihan', 'tanda-tidak'] };
@@ -87,41 +88,52 @@ function daftarTopik(s) {
 
 /** @param {{ judul: string, kembali: string, soal: Soal[] }} p */
 function sesiLatihan({ judul, kembali, soal }) {
-  const el = h('div', { class: 'halaman' });
+  const titik = soal.map(() => h('span'));
+  const kemajuan = h('div', { class: 'kemajuan', role: 'progressbar', 'aria-label': 'Kemajuan latihan', 'aria-valuemin': '0', 'aria-valuemax': String(soal.length) }, titik);
+  const kartu = h('section', { class: 'kertas soal-kartu' });
+  const aksi = h('div', { class: 'tumpuk' });
+  const el = h('div', { class: 'halaman' }, kembaliKe(kembali, 'Berhenti latihan'), h('h1', { class: 'judul-kecil' }, judul), kemajuan, kartu, aksi);
   /** @type {{ q: Soal, j: number }[]} */
   const terjawab = [];
   let i = 0;
   let pilih = null;
   let terbuka = false;
+  let tutupTeguran;
   let mulai = performance.now();
 
-  const kemajuan = () => h('div', { class: 'kemajuan', role: 'progressbar', 'aria-label': 'Kemajuan latihan', 'aria-valuemin': '0', 'aria-valuemax': String(soal.length), 'aria-valuenow': String(i + Number(terbuka)) },
-    soal.map((_, k) => h('span', { class: k < i || (k === i && terbuka) ? 'terisi' : k === i ? 'kini' : null })));
+  function perbaruiKemajuan() {
+    kemajuan.setAttribute('aria-valuenow', String(i + Number(terbuka)));
+    titik.forEach((t, k) => { t.className = k < i || (k === i && terbuka) ? 'terisi' : k === i ? 'kini' : ''; });
+  }
 
   function gambar(fokus = true) {
+    perbaruiKemajuan();
     if (i >= soal.length) {
       ringkasan();
       return;
     }
     const q = soal[i];
     const judulSoal = h('h2', { tabindex: '-1' }, `Soal ${i + 1} dari ${soal.length}`);
-    const status = h('div', { role: 'status', tabindex: '-1', class: 'putusan' }, terbuka && putusan(q));
-    el.replaceChildren(
-      kembaliKe(kembali, 'Berhenti latihan'), h('h1', { class: 'judul-kecil' }, judul), kemajuan(),
-      h('section', { class: 'kertas soal-kartu' },
-        h('div', { class: 'soal-kepala' }, judulSoal, SUBTOPIK[q.subtopik].nama !== judul && h('span', { class: 'redup kecil' }, `${q.subtes}, ${SUBTOPIK[q.subtopik].nama}`)),
-        pokokSoal(q),
-        opsiSoal(q, { terpilih: pilih, saatPilih: (x) => { pilih = x; }, buka: terbuka, nama: `latih-${i}` }),
-        status,
-        terbuka && pembahasanSoal(q)),
-      h('div', { class: 'tumpuk' }, terbuka
-        ? h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: lanjut }, i + 1 < soal.length ? 'Soal berikutnya' : 'Lihat hasil latihan')
-        : [h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: periksa }, 'Periksa jawaban'),
-          h('button', { type: 'button', class: 'tombol tombol-besar', onclick: lanjut }, 'Lewati soal ini')]));
+    const status = h('div', { role: 'status', tabindex: '-1', class: 'putusan' },
+      terbuka && putusan(q));
+    const isi = [pokokSoal(q), opsiSoal(q, { terpilih: pilih, saatPilih: (x) => { pilih = x; tutupTeguran?.(); }, buka: terbuka, nama: `latih-${i}` })];
+    const bahasan = terbuka ? [status, pembahasanSoal(q, pilih)] : [status];
+    kartu.replaceChildren(
+      h('div', { class: 'soal-kepala' }, judulSoal, SUBTOPIK[q.subtopik].nama !== judul && h('span', { class: 'redup kecil' }, `${q.subtes}, ${SUBTOPIK[q.subtopik].nama}`)),
+      ...isi, ...bahasan);
+    aksi.replaceChildren(...(terbuka
+      ? [h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: lanjut }, i + 1 < soal.length ? 'Soal berikutnya' : 'Lihat hasil latihan')]
+      : [h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: periksa }, 'Periksa jawaban'),
+        h('button', { type: 'button', class: 'tombol tombol-besar', onclick: lanjut }, 'Lewati soal ini')]));
     if (!fokus || !el.isConnected) return;
     (terbuka ? status : judulSoal).focus({ preventScroll: true });
-    if (terbuka) status.scrollIntoView({ block: 'center' });
-    else scrollTo(0, 0);
+    if (terbuka) {
+      bahasan.forEach((x, n) => munculkan(x, { tunda: n * 80 }));
+      gulirKe(status);
+    } else {
+      munculkan(isi, { dari: '14px 0', lama: 180 });
+      scrollTo(0, 0);
+    }
   }
   function putusan(q) {
     if (hasilSoal(q, pilih) === 'benar') return h('p', { class: 'putusan-ya' }, q.subtes === 'TKP' ? 'Paling tepat, 5 poin.' : 'Benar.');
@@ -137,7 +149,7 @@ function sesiLatihan({ judul, kembali, soal }) {
   }
   function periksa() {
     if (pilih === null) {
-      pesan('Pilih dulu salah satu jawaban.');
+      tutupTeguran = pesan('Pilih dulu salah satu jawaban.');
       return;
     }
     const q = soal[i];
@@ -164,6 +176,7 @@ function sesiLatihan({ judul, kembali, soal }) {
         h('button', { type: 'button', class: 'tombol tombol-utama tombol-besar', onclick: () => pergi(location.hash.slice(2)) }, `Latihan ${JUMLAH} soal lagi`),
         siap > 0 && !location.hash.endsWith('/ulang') && h('a', { class: 'tombol tombol-besar', href: '#/latihan/ulang' }, `Ulangi soal yang salah (${siap})`),
         h('a', { class: 'tombol tombol-besar', href: '#/' }, 'Selesai, ke beranda')));
+    munculkan([...el.children], { dari: '0 10px' });
     scrollTo(0, 0);
     el.querySelector('h1').focus({ preventScroll: true });
   }
@@ -177,7 +190,8 @@ function sesiLatihan({ judul, kembali, soal }) {
       r.checked = true;
       r.focus();
       pilih = idx;
-    } else if (k === 'enter' && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) {
+      tutupTeguran?.();
+    } else if (k === 'enter' && !e.target.closest?.('button, a, summary, .uraian')) {
       if (terbuka) lanjut();
       else periksa();
     } else return;
@@ -185,5 +199,5 @@ function sesiLatihan({ judul, kembali, soal }) {
   }
   document.addEventListener('keydown', tombol);
   gambar(false);
-  return { el, judul, tahan: () => true, tutup: () => document.removeEventListener('keydown', tombol) };
+  return { el, judul, tahan: () => true, tutup: () => { tutupTeguran?.(); document.removeEventListener('keydown', tombol); } };
 }
