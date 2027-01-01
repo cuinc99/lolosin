@@ -11,14 +11,14 @@ interface Uraian {
   inti: string;
   langkah: { judul: string; jelas: string; hitung: string[] }[];
   jebakan?: string;
-  /** Soal hitungan: penjelasan untuk pilihan salah yang punya pola keliru. */
-  keliru?: Record<number, string>;
-  /** Soal selain hitungan: alasan untuk kelima pilihan. */
-  alasan?: Record<number, string>;
+  /** Alasan untuk kelima pilihan, menurut indeksnya. */
+  alasan: Record<number, string>;
+  /** Deret angka satu baris: kotak dan lompatannya. */
   pola?: {
     kotak: { posisi: number; nilai: string; kosong: boolean }[];
     lompatan: string[];
   }[];
+  /** Perbandingan dua nilai. `p` berisi "?" bila hubungannya tidak dapat ditentukan. */
   banding?: { nama: [string, string]; p: string; q: string };
 }
 
@@ -31,6 +31,8 @@ interface Soal {
   subtopik: string;
   tingkat: string;
   teks: string;
+  /** Deret berbentuk tabel: isi tiap baris, "?" untuk yang dicari. */
+  tabel?: string[][];
   /** Lima opsi. Jangan diubah urutannya sesudah rilis. Pada soal figural berisi deskripsi gambarnya. */
   opsi: string[];
   figural?: any;
@@ -39,7 +41,7 @@ interface Soal {
   /** TKP saja: poin 1-5 per opsi. */
   bobot?: number[];
   pembahasan: string;
-  uraian?: Uraian;
+  uraian: Uraian;
   rujukan?: string;
 }
 
@@ -58,6 +60,8 @@ interface Sesi {
   soal: string[];
   jawaban: Jawaban[];
   detik: number[];
+  /** Tanda ragu-ragu per soal. Hanya selama ujian; tidak ikut ke riwayat. */
+  ragu: boolean[];
   aktif: number;
   tab: string;
 }

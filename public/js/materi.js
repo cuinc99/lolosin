@@ -1,14 +1,14 @@
 // Materi ringkas per subtopik. Ditulis sendiri mengikuti kisi-kisi KepmenPANRB 674/2026.
-import { SUBTOPIK, susunId } from './skd.js';
+import { SUBTOPIK, nomorAktif, susunId } from './skd.js';
 
 /** Nomor soal Paket 20 yang menjadi contoh di tiap topik. Dipilih yang mudah dan langkahnya jelas. */
 const CONTOH = {
   nasionalisme: 1, integritas: 7, 'bela-negara': 12, konsensus: 22, bahasa: 28,
-  silogisme: 3, induktif: 5, analitis: 12, berhitung: 14, deret: 21, perbandingan: 22, cerita: 29, serial: 31, analogi: 33, matriks: 34,
+  silogisme: 3, induktif: 5, analitis: 12, berhitung: 14, deret: 21, perbandingan: 24, cerita: 29, serial: 31, analogi: 33, matriks: 34,
   pelayanan: 3, jejaring: 10, sosbud: 18, tik: 26, profesionalisme: 31, antiradikal: 41,
 };
 /** @param {string} s subtopik */
-export const idContoh = (s) => susunId(20, SUBTOPIK[s].subtes, CONTOH[s]);
+export const idContoh = (s) => susunId(20, SUBTOPIK[s].subtes, nomorAktif(20, SUBTOPIK[s].subtes)[CONTOH[s] - 1]);
 
 export const MATERI = {
   nasionalisme: {
@@ -107,25 +107,27 @@ export const MATERI = {
     kiat: 'Perkirakan hasilnya dulu. Sering kali tiga opsi bisa dicoret dari besaran atau angka satuannya saja.',
   },
   deret: {
-    inti: 'Cari aturan yang berlaku untuk semua suku, lalu lanjutkan.',
+    inti: 'Cari aturan yang berlaku untuk semua angka, lalu lanjutkan. Bentuknya bisa deret biasa, tabel, atau rumus suku ke-n.',
     poin: [
       'Langkah pertama: tulis selisih antarsuku. Bila belum tetap, tulis selisih dari selisihnya.',
       'Bila suku membesar cepat, cari pengali: ×2, ×3, atau ×2 lalu +1.',
       'Bila naik turun, pecah menjadi dua deret: suku ganjil dan suku genap.',
       'Pola lain: bilangan kuadrat, kubik, prima, dan jumlah dua suku sebelumnya (Fibonacci).',
+      'Tabel: cari hubungan di satu baris yang lengkap, misalnya angka pertama × angka kedua. Uji di baris lain sebelum mengisi tanda tanya.',
+      'Suku ke-n: bila selisihnya tetap, suku ke-n = suku pertama + (n − 1) × selisih.',
     ],
     kiat: 'Pastikan aturan cocok untuk semua suku yang tersedia, bukan hanya tiga suku pertama. Lewati bila 60 detik belum menemukan pola.',
   },
   perbandingan: {
-    inti: 'Bandingkan dua atau tiga besaran. Sering kali cukup tahu mana yang lebih besar tanpa hitungan lengkap.',
+    inti: 'Ada dua bentuk. Yang pertama mengurutkan tiga data P, Q, dan R. Yang kedua menilai apakah keterangan yang diberikan sudah cukup untuk menjawab.',
     poin: [
-      'Samakan bentuknya dulu: sama-sama pecahan, desimal, atau pangkat.',
-      'Bandingkan a/b dan c/d dengan kali silang: a × d dibanding c × b, untuk penyebut positif.',
-      'x% dari y sama dengan y% dari x.',
-      'Bila ada variabel tanpa batas, uji nilai positif, negatif, nol, dan pecahan. Hasil yang berubah-ubah berarti hubungannya tidak dapat ditentukan.',
-      'x² = 9 punya dua penyelesaian, yaitu 3 dan −3.',
+      'Mengurutkan P, Q, dan R: samakan bentuknya dulu, misalnya semua menjadi pecahan, desimal, atau pangkat.',
+      'Bila ada huruf seperti x, uji nilai positif, negatif, nol, dan pecahan. Pilih pernyataan yang benar untuk semuanya.',
+      'Kecukupan data: uji keterangan (1) sendirian, lalu lupakan dan uji (2) sendirian. Bila keduanya kurang, baru gabungkan.',
+      'Keterangan disebut cukup bila jawabannya hanya satu. Anda tidak perlu menghitung sampai selesai.',
+      'x² = 9 punya dua penyelesaian, yaitu 3 dan −3, jadi belum cukup untuk memastikan nilai x.',
     ],
-    kiat: 'Coret bagian yang sama di kedua sisi sebelum menghitung.',
+    kiat: 'Pada soal kecukupan data, jangan memakai isi keterangan (1) saat menilai keterangan (2). Ini kekeliruan yang paling sering.',
   },
   cerita: {
     inti: 'Ubah cerita menjadi persamaan, lalu selesaikan dengan langkah paling pendek.',

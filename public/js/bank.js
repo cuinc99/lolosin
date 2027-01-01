@@ -1,6 +1,6 @@
 // Bank soal: satu berkas JSON per paket dan subtes di public/soal/, diambil saat diperlukan saja.
 // Memilih soal cukup dengan nomor (id), jadi tidak ada isi soal yang dimuat untuk itu.
-import { JUMLAH_PAKET, SUBTES, SUBTOPIK, URUTAN_SUBTES, URUTAN_SUBTOPIK, nomorSubtopik, subtopikId, susunId, uraiId } from './skd.js';
+import { JUMLAH_PAKET, SUBTES, SUBTOPIK, URUTAN_SUBTES, URUTAN_SUBTOPIK, nomorAktif, subtopikId, susunId, uraiId } from './skd.js';
 import { acakUrut } from './util.js';
 
 export const SEMUA_PAKET = Array.from({ length: JUMLAH_PAKET }, (_, i) => i + 1);
@@ -8,9 +8,9 @@ export const JUMLAH_BANK = JUMLAH_PAKET * URUTAN_SUBTES.reduce((a, s) => a + SUB
 
 /** Id seluruh soal satu paket, urut TWK, TIU, TKP. @param {number} paket */
 export const soalPaket = (paket) =>
-  URUTAN_SUBTES.flatMap((s) => Array.from({ length: SUBTES[s].jumlah }, (_, i) => susunId(paket, s, i + 1)));
+  URUTAN_SUBTES.flatMap((s) => nomorAktif(paket, s).map((n) => susunId(paket, s, n)));
 
-const idSubtopik = (s) => SEMUA_PAKET.flatMap((p) => nomorSubtopik(s).map((n) => susunId(p, SUBTOPIK[s].subtes, n)));
+const idSubtopik = (s) => SEMUA_PAKET.flatMap(soalPaket).filter((id) => subtopikId(id) === s);
 
 // ---- mengambil isi soal ----
 export const namaBerkas = (paket, subtes) => `p${String(paket).padStart(2, '0')}-${subtes.toLowerCase()}.json`;

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { sah, sahLapor, bacaKeluaran, Jatah } from '../worker/index.js';
+import { tersimpan } from './bantu.js';
+import { SUBTES, URUTAN_SUBTES, jumlahTersimpan, susunId } from '../public/js/skd.js';
 
 const ASAL = 'https://lolosin.contoh';
 const KIRIMAN = {
@@ -186,8 +188,16 @@ test('laporan soal: yang disimpan hanya nomor soal dan alasannya', async () => {
   assert.deepEqual(LAPORAN.ditulis.map((p) => p.nilai), [['P4-TWK-01', 'kunci']]);
 });
 
+test('laporan soal: semua nomor soal yang tersimpan diterima, nomor sesudahnya tidak', () => {
+  for (const q of tersimpan) assert.ok(sahLapor({ ...LAPOR, soal: q.id }), q.id);
+  for (const s of URUTAN_SUBTES) {
+    const akhir = Math.max(SUBTES[s].jumlah, ...Array.from({ length: 20 }, (_, i) => jumlahTersimpan(i + 1, s)));
+    assert.equal(sahLapor({ ...LAPOR, soal: susunId(4, s, akhir + 1) }), false, `${s} ${akhir + 1}`);
+  }
+});
+
 test('laporan soal: isi lain, asal lain, dan metode lain ditolak tanpa menulis', async () => {
-  for (const x of [null, {}, [], { soal: 'P4-TWK-01' }, { ...LAPOR, nama: 'x' }, { ...LAPOR, alasan: 'iseng' }, { ...LAPOR, alasan: 'toString' }, { ...LAPOR, soal: 'P21-TWK-01' }, { ...LAPOR, soal: 'P4-TWK-31' }, { ...LAPOR, soal: ['P4-TWK-01'] }]) {
+  for (const x of [null, {}, [], { soal: 'P4-TWK-01' }, { ...LAPOR, nama: 'x' }, { ...LAPOR, alasan: 'iseng' }, { ...LAPOR, alasan: 'toString' }, { ...LAPOR, soal: 'P21-TWK-01' }, { ...LAPOR, soal: 'P4-TWK-43' }, { ...LAPOR, soal: ['P4-TWK-01'] }]) {
     assert.equal(sahLapor(x), false, JSON.stringify(x));
   }
   const LAPORAN = d1();

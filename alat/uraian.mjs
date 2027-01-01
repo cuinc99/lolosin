@@ -1,5 +1,6 @@
 // Jalankan dari akar proyek. Tiap baris bahan mengikuti urutan paket dan nomor subtopik.
-// Format: [pola atau nilai|]inti|judul:jelas;hitung;hitung|...|!jebakan|@opsi:penjelasan
+// Format: [pola atau nilai|]inti|judul:jelas;hitung;hitung|...|!jebakan|@opsi:alasan
+// Keempat pilihan yang salah wajib punya alasan. Alasan jawaban benar disusun dari hitungannya.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { JUMLAH_PAKET, nomorSubtopik, subtopikId, susunId } from '../public/js/skd.js';
@@ -36,36 +37,45 @@ function pola(soal, aturan, akhir) {
   });
 }
 
+/** @param {Soal} soal @param {any} uraian */
+function alasanBenar(soal, { langkah, banding }) {
+  if (banding?.p === '?') return 'Dua contoh di langkahnya sama-sama memenuhi soal, tetapi hubungannya berbeda.';
+  if (banding) return `${banding.nama[0]} bernilai ${banding.p} dan ${banding.nama[1]} bernilai ${banding.q}, jadi hubungan ini cocok.`;
+  return `Cocok dengan hitungan: ${langkah.at(-1).hitung.at(-1)}.`;
+}
+
 function susun(soal, bagian) {
   const topik = subtopikId(soal.id);
   const aturan = ['deret', 'perbandingan'].includes(topik) ? bagian.shift() : null;
   const inti = bagian.shift();
   const langkah = [];
   const uraian = { inti, langkah };
+  const alasan = {};
   for (const isi of bagian) {
     if (isi.startsWith('!')) {
       uraian.jebakan = isi.slice(1);
       continue;
     }
+    if (isi.startsWith('@')) {
+      const indeks = soal.opsi.findIndex((o) => isi.startsWith(`@${o}:`));
+      assert.ok(indeks >= 0 && indeks !== soal.kunci && !alasan[indeks], soal.id);
+      alasan[indeks] = isi.slice(soal.opsi[indeks].length + 2);
+      continue;
+    }
     const batas = isi.indexOf(':');
     assert.ok(batas > 0, soal.id);
-    const judul = isi.slice(0, batas);
     const [jelas, ...hitung] = isi.slice(batas + 1).split(';');
-    if (judul.startsWith('@')) {
-      const indeks = soal.opsi.indexOf(judul.slice(1));
-      assert.ok(indeks >= 0 && indeks !== soal.kunci, soal.id);
-      uraian.keliru ??= {};
-      uraian.keliru[indeks] = jelas;
-    } else {
-      langkah.push({ judul, jelas, hitung });
-    }
+    langkah.push({ judul: isi.slice(0, batas), jelas, hitung });
   }
+  assert.equal(Object.keys(alasan).length, 4, `${soal.id}: alasan keempat pilihan salah`);
   if (topik === 'deret') uraian.pola = pola(soal, aturan, langkah.at(-1));
   if (topik === 'perbandingan') {
     const [p, q] = aturan.split(';');
     const nama = /\bx\b/.test(soal.teks) && !/\bP\b/.test(soal.teks) ? ['x', 'y'] : ['P', 'Q'];
     uraian.banding = { nama, p, q };
   }
+  alasan[soal.kunci] = alasanBenar(soal, uraian);
+  uraian.alasan = Object.fromEntries(soal.opsi.map((_, i) => [i, alasan[i]]));
   return uraian;
 }
 

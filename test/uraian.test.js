@@ -1,83 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { SEMUA_PAKET, namaBerkas } from '../public/js/bank.js';
-import { subtopikId, URUTAN_SUBTES } from '../public/js/skd.js';
+import { tersimpan } from './bantu.js';
+import { SUBTES, uraiId } from '../public/js/skd.js';
+import { dekat, nilai, persamaanBenar } from '../alat/hitung.mjs';
 
-const bank = SEMUA_PAKET.flatMap((p) => JSON.parse(readFileSync('public/soal/' + namaBerkas(p, 'TIU'), 'utf8')));
 const HITUNGAN = ['berhitung', 'deret', 'perbandingan', 'cerita'];
-const soal = bank.filter((q) => HITUNGAN.includes(subtopikId(q.id)));
-const dekat = (a, b) => Math.abs(a - b) < 1e-9;
-
-// Hanya hitung ekspresi angka. Tiap token harus habis dibaca, tanpa menjalankan kode dari bank.
-function nilai(teks) {
-  const sumber = teks.replace(/(\d+) (\d+\/\d+)/g, '($1+$2)')
-    .replace(/\d+\/\d+/g, '($&)')
-    .replace(/\.(?=\d{3}\b)/g, '').replaceAll(',', '.')
-    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (p) => '^' + [...p].map((c) => c === '⁻' ? '−' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''))
-    .replaceAll(' ', '');
-  const token = sumber.match(/\d+(?:\.\d+)?|./g);
-  let i = 0;
-  function faktor() {
-    const t = token[i++];
-    if (t === '−') return -faktor();
-    let a;
-    if (t === '(') {
-      a = jumlah();
-      assert.equal(token[i++], ')', teks);
-    } else if (t === '√' || t === '∛') {
-      const b = faktor();
-      a = t === '√' ? Math.sqrt(b) : Math.cbrt(b);
-    } else {
-      a = Number(t);
-    }
-    if (token[i] === '^') {
-      i++;
-      a **= faktor();
-    }
-    if (token[i] === '%') {
-      i++;
-      a /= 100;
-    }
-    return a;
-  }
-  function kali() {
-    let a = faktor();
-    while (['×', ':', '/'].includes(token[i])) {
-      const op = token[i++];
-      const b = faktor();
-      a = op === '×' ? a * b : a / b;
-    }
-    return a;
-  }
-  function jumlah() {
-    let a = kali();
-    while (['+', '−'].includes(token[i])) {
-      const op = token[i++];
-      const b = kali();
-      a = op === '+' ? a + b : a - b;
-    }
-    return a;
-  }
-  const hasil = jumlah();
-  assert.ok(i === token.length && Number.isFinite(hasil), teks);
-  return hasil;
-}
-
+const hitungan = tersimpan.filter((q) => HITUNGAN.includes(q.subtopik));
+/** Soal hitungan asli, disusun dari alat/uraian/*.txt. Penggantinya memakai langkah biasa tanpa gambar pola. */
+const soal = hitungan.filter((q) => uraiId(q.id).nomor <= SUBTES.TIU.jumlah);
+const subtopikId = (id) => tersimpan.find((q) => q.id === id).subtopik;
 test('320 uraian hitungan lengkap dengan bentuknya', () => {
   assert.equal(soal.length, 320);
   for (const q of soal) {
     const topik = subtopikId(q.id);
-    const { inti, langkah, jebakan, keliru, pola, banding } = q.uraian;
+    const { inti, langkah, jebakan, pola, banding } = q.uraian;
     const teks = (s) => typeof s === 'string' && s.trim().length > 0;
     assert.ok(teks(inti) && langkah.length >= 2 && langkah.length <= 5, q.id);
     for (const l of langkah) {
       assert.ok(teks(l.judul) && teks(l.jelas) && Array.isArray(l.hitung) && l.hitung.every(teks), q.id);
     }
     assert.ok(jebakan === undefined || teks(jebakan));
-    for (const [i, alasan] of Object.entries(keliru ?? {})) {
-      assert.ok(/^[0-4]$/.test(i) && Number(i) !== q.kunci && teks(alasan), q.id);
-    }
     assert.equal(Boolean(pola), topik === 'deret');
     assert.equal(Boolean(banding), topik === 'perbandingan');
     if (banding) assert.ok(teks(banding.p) && teks(banding.q) && banding.nama.length === 2);
@@ -87,14 +29,13 @@ test('320 uraian hitungan lengkap dengan bentuknya', () => {
 test('setiap persamaan angka dihitung ulang', (t) => {
   let diperiksa = 0;
   let dilewati = 0;
-  for (const q of soal) {
+  for (const q of hitungan) {
     for (const baris of q.uraian.langkah.flatMap((l) => l.hitung)) {
       if (!baris.includes('=')) {
         dilewati++;
         continue;
       }
-      const [awal, ...lain] = baris.split('=').map(nilai);
-      assert.ok(lain.every((x) => dekat(x, awal)), q.id + ' ' + baris);
+      assert.ok(persamaanBenar(baris), q.id + ' ' + baris);
       diperiksa++;
     }
   }
@@ -198,21 +139,13 @@ test('nilai perbandingan mencapai hubungan pada kunci', () => {
   }
 });
 
-test('semua 2.200 soal punya uraian; selain hitungan punya alasan untuk kelima pilihan', () => {
-  const semua = SEMUA_PAKET.flatMap((p) => URUTAN_SUBTES.flatMap((s) =>
-    JSON.parse(readFileSync('public/soal/' + namaBerkas(p, s), 'utf8'))));
-  assert.equal(semua.length, 2200);
+test('semua soal punya uraian dengan alasan untuk kelima pilihan', () => {
   const isi = (t, maks) => typeof t === 'string' && t.trim().length > 0 && t.length <= maks;
-  const salah = [];
-  for (const q of semua) {
-    const u = q.uraian;
-    const hitungan = HITUNGAN.includes(subtopikId(q.id));
-    const sah = u && isi(u.inti, 160) && u.langkah.length >= 1 && u.langkah.length <= 6
-      && u.langkah.every((l) => isi(l.judul, 60) && isi(l.jelas, 320) && Array.isArray(l.hitung) && l.hitung.every((b) => isi(b, 200)))
-      && (hitungan || (Object.keys(u.alasan ?? {}).join() === '0,1,2,3,4' && Object.values(u.alasan).every((a) => isi(a, 260))
-        // Huruf pilihan tidak disebut: alasan ditampilkan bersama hurufnya sendiri.
-        && !/\b(opsi|pilihan|jawaban) [A-E]\b/.test(JSON.stringify(u))));
-    if (!sah) salah.push(q.id);
-  }
+  const salah = tersimpan.filter(({ uraian: u }) => !(u && isi(u.inti, 160) && u.langkah.length >= 1 && u.langkah.length <= 6
+    && u.langkah.every((l) => isi(l.judul, 60) && isi(l.jelas, 320) && Array.isArray(l.hitung) && l.hitung.every((b) => isi(b, 200)))
+    && Object.keys(u.alasan ?? {}).join() === '0,1,2,3,4' && Object.values(u.alasan).every((a) => isi(a, 260))
+    && new Set(Object.values(u.alasan)).size >= 4
+    // Huruf pilihan tidak disebut: alasan ditampilkan bersama hurufnya sendiri.
+    && !/\b(opsi|pilihan|jawaban) [A-E]\b/.test(JSON.stringify(u)))).map((q) => q.id);
   assert.deepEqual(salah, []);
 });

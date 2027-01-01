@@ -1,6 +1,7 @@
 // Pembantu tes. Tidak berisi tes.
 import { readFile } from 'node:fs/promises';
-import { SEMUA_PAKET, aturPengambil, muatSoal, soalPaket } from '../public/js/bank.js';
+import { SEMUA_PAKET, aturPengambil, muatSoal, namaBerkas, soalPaket } from '../public/js/bank.js';
+import { URUTAN_SUBTES, subtopikId, uraiId } from '../public/js/skd.js';
 import { nilai, opsiTerbaik } from '../public/js/penilaian.js';
 import { buatSesi, tutupSesi } from '../public/js/ujian.js';
 
@@ -9,6 +10,9 @@ aturPengambil(bacaBerkas);
 
 export const peta = await muatSoal(SEMUA_PAKET.flatMap(soalPaket));
 export const semua = [...peta.values()];
+/** Semua soal di berkas, termasuk yang sudah digantikan dan hanya disimpan untuk riwayat. */
+export const tersimpan = (await Promise.all(SEMUA_PAKET.flatMap((p) => URUTAN_SUBTES.map((s) => bacaBerkas(namaBerkas(p, s))))))
+  .flat().map((q) => ({ ...q, subtes: uraiId(q.id).subtes, subtopik: subtopikId(q.id) }));
 /** Isi soal satu paket, urut nomor. */
 export const isiPaket = (p) => soalPaket(p).map((id) => peta.get(id));
 export const isi = (id) => id.map((x) => peta.get(x));

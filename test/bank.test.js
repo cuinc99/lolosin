@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { semua, peta, isiPaket, bacaBerkas, opsiTerbaik } from './bantu.js';
+import { semua, tersimpan, peta, isiPaket, bacaBerkas, opsiTerbaik } from './bantu.js';
 import { JUMLAH_BANK, SEMUA_PAKET, namaBerkas } from '../public/js/bank.js';
-import { SUBTES, SUBTOPIK, URUTAN_SUBTES, URUTAN_SUBTOPIK, susunId } from '../public/js/skd.js';
-import { POLA_ID } from '../public/js/simpanan.js';
+import { SUBTES, SUBTOPIK, URUTAN_SUBTES, URUTAN_SUBTOPIK, idSah, jumlahTersimpan, nomorAktif, susunId } from '../public/js/skd.js';
+import { PENGGANTI } from '../public/js/pengganti.js';
 import { svgPokok, svgOpsi } from '../public/js/figural.js';
 import { MATERI, idContoh } from '../public/js/materi.js';
 
-test('bank berisi 2.200 soal: 20 paket, masing-masing 30 TWK, 35 TIU, dan 45 TKP', async () => {
+test('ujian memakai 2.200 soal: 20 paket, masing-masing 30 TWK, 35 TIU, dan 45 TKP', async () => {
   assert.equal(JUMLAH_BANK, 2200);
   assert.equal(semua.length, JUMLAH_BANK);
   const berkas = SEMUA_PAKET.flatMap((p) => URUTAN_SUBTES.map((s) => namaBerkas(p, s)));
@@ -16,7 +16,7 @@ test('bank berisi 2.200 soal: 20 paket, masing-masing 30 TWK, 35 TIU, dan 45 TKP
   for (const p of SEMUA_PAKET) for (const s of URUTAN_SUBTES) {
     const isi = await bacaBerkas(namaBerkas(p, s));
     assert.deepEqual(isi.map((q) => q.id), isi.map((_, i) => susunId(p, s, i + 1)), `paket ${p} ${s}: id urut dan lengkap`);
-    assert.equal(isi.length, SUBTES[s].jumlah, `paket ${p} ${s}`);
+    assert.equal(isi.length, jumlahTersimpan(p, s), `paket ${p} ${s}`);
   }
 });
 
@@ -28,14 +28,27 @@ test('tiap subtopik kisi-kisi terwakili dengan jumlah tetap di semua paket', () 
 
 test('id unik dan cocok dengan pola penyimpanan', () => {
   assert.equal(peta.size, semua.length);
-  for (const q of semua) {
-    assert.match(q.id, POLA_ID);
+  assert.equal(new Set(tersimpan.map((q) => q.id)).size, tersimpan.length);
+  for (const q of tersimpan) {
+    assert.ok(idSah(q.id), q.id);
     assert.equal(SUBTOPIK[q.subtopik].subtes, q.subtes, q.id);
   }
 });
 
+test('soal yang digantikan tidak dipakai lagi, dan penggantinya ada di nomor yang sama', () => {
+  for (const p of SEMUA_PAKET) for (const s of URUTAN_SUBTES) {
+    const lama = PENGGANTI[s][p - 1] ?? [];
+    const aktif = nomorAktif(p, s);
+    assert.equal(new Set(lama).size, lama.length, `paket ${p} ${s}`);
+    lama.forEach((n, k) => {
+      assert.ok(n >= 1 && n <= SUBTES[s].jumlah && !aktif.includes(n), `paket ${p} ${s} nomor ${n}`);
+      assert.equal(aktif[n - 1], SUBTES[s].jumlah + k + 1);
+    });
+  }
+});
+
 test('struktur soal lengkap', () => {
-  for (const q of semua) {
+  for (const q of tersimpan) {
     assert.ok(typeof q.teks === 'string' && q.teks.trim().length > 10, `${q.id} teks`);
     assert.ok(['mudah', 'sedang', 'sulit'].includes(q.tingkat), `${q.id} tingkat`);
     assert.equal(q.opsi.length, 5, `${q.id} jumlah opsi`);
@@ -46,7 +59,7 @@ test('struktur soal lengkap', () => {
 });
 
 test('TWK dan TIU punya satu kunci; TKP punya bobot 1 sampai 5 yang masing-masing dipakai sekali', () => {
-  for (const q of semua) {
+  for (const q of tersimpan) {
     if (q.subtes === 'TKP') {
       assert.deepEqual([...q.bobot].sort(), [1, 2, 3, 4, 5], q.id);
       assert.equal(q.kunci, undefined, q.id);
@@ -69,23 +82,23 @@ test('letak kunci tersebar rata di A sampai E dan tidak beruntun lebih dari dua 
 test('tidak ada soal ganda', () => {
   const rapat = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const lihat = new Map();
-  for (const q of semua) {
+  for (const q of tersimpan) {
     // Beberapa soal bahasa dan figural memakai kalimat perintah yang sama, jadi opsinya ikut dibandingkan.
-    const kunci = `${rapat(q.teks)}|${[...q.opsi].sort().join('|')}|${JSON.stringify(q.figural?.sel ?? '')}`;
+    const kunci = `${rapat(q.teks)}|${[...q.opsi].sort().join('|')}|${JSON.stringify(q.figural?.sel ?? q.tabel ?? '')}`;
     assert.ok(!lihat.has(kunci), `${q.id} sama dengan ${lihat.get(kunci)}`);
     lihat.set(kunci, q.id);
   }
   const panjang = new Map();
-  for (const q of semua) {
+  for (const q of tersimpan) {
     const t = rapat(q.teks);
-    if (q.figural || t.length <= 90) continue;
+    if (q.figural || q.tabel || t.length <= 90) continue;
     assert.ok(!panjang.has(t), `${q.id} memakai pokok soal ${panjang.get(t)}`);
     panjang.set(t, q.id);
   }
 });
 
 test('pembahasan tidak merujuk huruf opsi, karena letak opsi bisa berubah saat bank disunting', () => {
-  for (const q of semua) assert.doesNotMatch(q.pembahasan, /\b([Oo]psi|[Pp]ilihan|[Jj]awaban) [A-E]\b/, q.id);
+  for (const q of tersimpan) assert.doesNotMatch(q.pembahasan, /\b([Oo]psi|[Pp]ilihan|[Jj]awaban) [A-E]\b/, q.id);
 });
 
 test('soal figural: 6 per paket, gambarnya tergambar, dan kelima opsinya berbeda', () => {

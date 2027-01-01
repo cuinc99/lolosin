@@ -14,7 +14,7 @@ const SUBTOPIK = {
   nasionalisme: 'TWK Nasionalisme', integritas: 'TWK Integritas', 'bela-negara': 'TWK Bela negara',
   konsensus: 'TWK Empat konsensus kebangsaan', bahasa: 'TWK Bahasa Indonesia',
   silogisme: 'TIU Silogisme', induktif: 'TIU Penalaran induktif', analitis: 'TIU Analitis',
-  berhitung: 'TIU Berhitung', deret: 'TIU Deret angka', perbandingan: 'TIU Perbandingan kuantitatif',
+  berhitung: 'TIU Berhitung', deret: 'TIU Deret angka', perbandingan: 'TIU Perbandingan data',
   cerita: 'TIU Soal cerita', serial: 'TIU Serial gambar', analogi: 'TIU Analogi gambar', matriks: 'TIU Penalaran matriks',
   pelayanan: 'TKP Pelayanan publik', jejaring: 'TKP Jejaring kerja', sosbud: 'TKP Sosial budaya',
   tik: 'TKP Adaptasi terhadap TIK', profesionalisme: 'TKP Profesionalisme', antiradikal: 'TKP Anti radikalisme',
@@ -179,7 +179,7 @@ async function terima(req, env, url, periksa) {
 }
 
 // ---- laporan soal: hanya nomor soal dan alasan dari daftar, dijumlahkan. Tidak ada yang menunjuk ke pelapor ----
-const ID_SOAL = /^P([1-9]|1\d|20)-(TWK-(0[1-9]|[12]\d|30)|TIU-(0[1-9]|[12]\d|3[0-5])|TKP-(0[1-9]|[1-3]\d|4[0-5]))$/;
+const ID_SOAL = /^P([1-9]|1\d|20)-(TWK-(0[1-9]|[1-3]\d|4[0-2])|TIU-(0[1-9]|[1-3]\d|4[01])|TKP-(0[1-9]|[1-5]\d|60))$/;
 export const sahLapor = (d) => persis(d, ['soal', 'alasan']) && typeof d.soal === 'string' && ID_SOAL.test(d.soal) && ['kunci', 'kalimat', 'bahasan', 'gambar'].includes(d.alasan);
 
 async function lapor(req, env, url) {
