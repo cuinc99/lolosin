@@ -1,6 +1,7 @@
 import { FORMASI, SUBTES, URUTAN_SUBTES } from '../skd.js';
 import { JUMLAH_BANK } from '../bank.js';
 import { h } from '../util.js';
+import { ringkasMutu } from './metodologi.js';
 
 const luar = (url, teks) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, teks);
 const KEPMEN = 'https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf';
@@ -46,9 +47,10 @@ export function tampilInfo() {
       h('section', { class: 'bagian' }, h('h2', {}, 'Pada hari tes'),
         h('ul', {}, HARI_TES.map((x) => h('li', {}, x)))),
       h('section', { class: 'bagian' }, h('h2', {}, 'Data Anda di Lolosin'),
-        h('p', {}, 'Tidak ada akun, iklan, atau pelacak. Jawaban, nilai, dan catatan hanya disimpan di perangkat ini. Hanya bila Anda menekan "Minta saran AI", angka hasil tes dikirim ke server Lolosin untuk diproses, tanpa nama dan tanpa jawaban Anda. Isinya tidak dicatat di server. Bila Anda menekan "Laporkan soal ini", yang dikirim hanya nomor soal dan alasannya.')),
+        h('p', {}, 'Tidak ada akun, iklan, atau pelacak. Jawaban, nilai, dan catatan hanya disimpan di perangkat ini. Hanya bila Anda menekan "Minta saran AI", angka hasil tes dikirim ke server Lolosin untuk diproses, tanpa nama dan tanpa jawaban Anda. Isinya tidak dicatat di server. Bila Anda menekan "Laporkan soal ini", yang dikirim hanya nomor soal dan alasannya. ', h('a', { href: '#/privasi' }, 'Baca selengkapnya'))),
       h('section', { class: 'bagian' }, h('h2', {}, 'Dari mana soalnya?'),
-        h('p', {}, `Ada ${JUMLAH_BANK.toLocaleString('id-ID')} soal, disusun sendiri mengikuti kisi-kisi resmi 2026 serta pola dan topik yang diceritakan peserta tes tahun-tahun sebelumnya. Ini bukan bocoran dan bukan salinan soal asli. Pembagian soal per topik adalah perkiraan sendiri karena keputusan menteri hanya menetapkan jumlah per bagian.`),
+        h('p', {}, `Ada ${JUMLAH_BANK.toLocaleString('id-ID')} soal, disusun dengan bantuan AI mengikuti kisi-kisi resmi 2026 serta pola dan topik yang diceritakan peserta tes tahun-tahun sebelumnya. Ini bukan bocoran dan bukan salinan soal asli. Pembagian soal per topik adalah perkiraan sendiri karena keputusan menteri hanya menetapkan jumlah per bagian.`),
+        h('p', {}, h('b', {}, ringkasMutu()), ' ', h('a', { href: '#/metodologi' }, 'Baca cara soal dibuat dan diperiksa')),
         h('p', {}, 'Menemukan soal yang keliru? Tekan "Laporkan soal ini" di bawah pembahasannya. Laporannya dipakai untuk memperbaiki soal.')),
       h('section', { class: 'bagian' }, h('h2', {}, 'Sumber'),
         h('p', {}, 'Lolosin adalah simulasi latihan, bukan aplikasi resmi BKN atau pemerintah. Angka di halaman ini diperiksa pada 24 Desember 2026. Pengumuman resmi instansi selalu lebih berwenang.'),

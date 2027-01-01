@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buatRiwayat, salahSatu, GudangTiruan, MULAI } from './bantu.js';
-import { bukaSimpanan, dataBawaan, rapikan, rapikanSesi, keBerkas, dariBerkas, gabung, pakaiCadangan, belumDicadangkan, KUNCI_SIMPANAN, POLA_ID } from '../public/js/simpanan.js';
+import { buatRiwayat, salahSatu, tersimpan, GudangTiruan, MULAI } from './bantu.js';
+import { bukaSimpanan, dataBawaan, rapikan, rapikanSesi, keBerkas, dariBerkas, gabung, pakaiCadangan, belumDicadangkan, KUNCI_SIMPANAN } from '../public/js/simpanan.js';
 import { SEMUA_PAKET, soalPaket } from '../public/js/bank.js';
+import { idSah, jumlahTersimpan, susunId } from '../public/js/skd.js';
 import { buatSesi } from '../public/js/ujian.js';
 
 const SARAN = { model: 'tiruan', ringkasan: 'Dekat dengan ambang.', kekuatan: ['Bahasa'], kelemahan: ['Deret'], waktu: 'Cukup.', fokus: [{ s: 'deret', saran: 'Latih selisih.' }] };
@@ -71,13 +72,17 @@ test('data versi lama tetap terbaca, isinya yang tidak dipakai lagi dibuang', ()
 
 test('sesi ujian versi lama tetap bisa dilanjutkan', () => {
   const s = buatSesi({ jenis: 'paket', paket: 1, soal: soalPaket(1), formasi: 'umum', sekarang: MULAI });
-  const lama = { ...murni(s), ragu: s.soal.map(() => false), buram: s.soal.map(() => 'coretan'), pindah: 2 };
-  assert.deepEqual(rapikanSesi(lama), s);
+  const { ragu, ...tanpaRagu } = murni(s);
+  assert.deepEqual(rapikanSesi({ ...tanpaRagu, buram: s.soal.map(() => 'coretan'), pindah: 2 }), s);
+  s.ragu[3] = true;
+  assert.deepEqual(rapikanSesi(murni(s)), s, 'tanda ragu-ragu bertahan saat halaman dimuat ulang');
+  assert.deepEqual(rapikanSesi({ ...murni(s), ragu: [1, 'ya', null] }).ragu, ragu, 'tanda yang rusak dianggap tidak ada');
 });
 
-test('pola id menerima tepat 2.200 soal di bank', () => {
-  assert.ok(SEMUA_PAKET.flatMap(soalPaket).every((id) => POLA_ID.test(id)));
-  for (const id of ['P0-TWK-01', 'P21-TWK-01', 'P01-TWK-01', 'P4-TWK-00', 'P4-TWK-31', 'P4-TIU-36', 'P4-TKP-46', 'P4-TKP-45x', '__proto__']) assert.doesNotMatch(id, POLA_ID);
+test('id yang diterima tepat yang ada di bank, termasuk soal yang sudah digantikan', () => {
+  assert.ok(tersimpan.every((q) => idSah(q.id)));
+  const berikut = (s) => susunId(4, s, jumlahTersimpan(4, s) + 1);
+  for (const id of ['P0-TWK-01', 'P21-TWK-01', 'P01-TWK-01', 'P4-TWK-00', berikut('TWK'), berikut('TIU'), berikut('TKP'), 'P4-TKP-45x', '__proto__', null]) assert.equal(idSah(id), false, id);
 });
 
 test('bagian yang rusak dibuang, bagian yang sah dipertahankan', () => {
@@ -92,7 +97,7 @@ test('bagian yang rusak dibuang, bagian yang sah dipertahankan', () => {
       { ...r, id: 'a3', hasil: { subtes: {} } },
       { ...r, id: '<img src=x>' },
     ],
-    ulang: { ...baik.ulang, 'P1-TWK-31': { kotak: 1, jatuh: '2026-12-25', salah: 1 }, 'P1-TIU-01': { kotak: 9, jatuh: 'besok' } },
+    ulang: { ...baik.ulang, 'P1-TWK-61': { kotak: 1, jatuh: '2026-12-25', salah: 1 }, 'P1-TIU-01': { kotak: 9, jatuh: 'besok' } },
   });
   assert.equal(data.riwayat.length, 1);
   assert.deepEqual(Object.keys(data.ulang), ['P1-TWK-01']);

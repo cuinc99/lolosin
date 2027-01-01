@@ -64,7 +64,7 @@ test('hitungan jawaban dan pencatatan waktu', () => {
   const s = sesi();
   s.jawaban[0] = 0; // jawaban A bernilai 0 tetap dihitung terjawab
   s.jawaban[1] = 4;
-  assert.deepEqual(hitungJawaban(s), { dijawab: 2, belum: 108 });
+  assert.deepEqual(hitungJawaban(s), { dijawab: 2, belum: 108, ragu: 0 });
   catatWaktu(s, 0, 10.04);
   catatWaktu(s, 0, 5);
   catatWaktu(s, 0, -3);

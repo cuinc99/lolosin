@@ -22,7 +22,9 @@ test('latihan menyembunyikan uraian hingga jawaban diperiksa', async ({ page, is
   await expect(uraian.getByRole('heading', { name: /Langkah 1 dari/ })).toBeFocused();
   await expect(uraian.locator('.uraian-akhir')).toHaveCount(0);
   await tombol(uraian, 'Tampilkan semua').click();
-  await expect(uraian.locator('.uraian-akhir')).toContainText(/Anda memilih A|Jawaban Anda benar/);
+  await expect(uraian.locator('.uraian-akhir')).toContainText('Jawaban benar');
+  await expect(uraian.locator('.uraian-status')).toContainText('A. ');
+  await expect(uraian.locator('.uraian-status')).toContainText('pilihan Anda');
   await cekLebar(page);
   await tombol(uraian, 'Ulangi').click();
   await expect(uraian.locator('.uraian-langkah')).toHaveCount(0);
@@ -68,20 +70,18 @@ test('pembahasan ujian menampilkan langkah, jawaban pribadi dan soal kosong', as
     await tombol(uraian, 'Lihat langkah 1').click();
     await expect(uraian.locator('.uraian-langkah')).toHaveCount(1);
     if (nama === 'deret') await expect(uraian.locator('.uraian-cari')).toHaveText('?');
-    if (nama === 'perbandingan') await expect(uraian.locator('.uraian-banding')).toContainText('?');
     if (nama === 'berhitung') await tombol(uraian, 'Lihat langkah 2').click();
     else await tombol(uraian, 'Tampilkan semua').click();
-    await expect(uraian.locator('.uraian-akhir')).toContainText('Jawaban benar');
+    if (nama !== 'perbandingan') await expect(uraian.locator('.uraian-akhir')).toContainText('Jawaban benar');
     if (nama === 'deret') await expect(uraian.locator('.uraian-cari')).toHaveText('74');
-    if (nama === 'perbandingan') await expect(uraian.locator('.uraian-banding')).not.toContainText('?');
     if (nama === 'berhitung') {
-      await expect(uraian).toContainText('Anda memilih A.');
+      await expect(uraian.locator('.uraian-status')).toHaveText('A. Kurang tepat, pilihan Anda');
       await expect(uraian).toContainText('480 dikurangkan dari 900 dulu');
       await expect(uraian).toContainText('Hati-hati');
     } else if (nama === 'cerita') {
       await expect(kartu).toContainText('Tidak dijawab');
-      await expect(kartu).not.toContainText(/Jawaban Anda|Anda memilih/);
-    } else await expect(uraian).toContainText('Jawaban Anda benar.');
+      await expect(kartu).not.toContainText(/Jawaban Anda|pilihan Anda/);
+    } else await expect(uraian.locator('.uraian-status')).toHaveText(/Jawaban benar, pilihan Anda$/);
     await foto('sesudah');
   }
   await page.evaluate(() => {

@@ -4,7 +4,8 @@ import { judulTes } from '../alur.js';
 import { hasilSoal, perluUlang, poinSoal } from '../penilaian.js';
 import { SUBTOPIK, URUTAN_SUBTES } from '../skd.js';
 import { h } from '../util.js';
-import { pokokSoal, opsiSoal, pembahasanSoal, laporSoal, teksSalinan } from './soal.js';
+import { pokokSoal, opsiSoal, laporSoal, teksSalinan } from './soal.js';
+import { uraianSoal } from './uraian.js';
 import { kembaliKe, salin, tidakDitemukan } from './bagian.js';
 import { munculkan } from '../gerak.js';
 
@@ -29,7 +30,7 @@ export async function tampilPembahasan(id, saring = 'salah') {
         h('span', { class: 'redup kecil' }, `${q.subtes}, ${SUBTOPIK[q.subtopik].nama}`)),
       pokokSoal(q),
       opsiSoal(q, { terpilih: j, buka: true, nama: `bahas-${i}` }),
-      pembahasanSoal(q, j),
+      uraianSoal(q, j),
       h('p', { class: 'soal-kaki' },
         h('a', { href: `#/materi/${q.subtopik}` }, 'Pelajari topik ini'),
         h('button', { type: 'button', class: 'tombol-teks', onclick: () => salin(teksSalinan(q), 'Soal dan kuncinya tersalin.') }, 'Salin soal'),

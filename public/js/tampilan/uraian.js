@@ -30,15 +30,10 @@ function gambarBanding(banding, bukaP, selesai) {
     selesai && p === '?' && h('p', {}, 'Hubungannya tidak dapat ditentukan.'));
 }
 
-/** @param {Soal} soal @param {Jawaban} jawaban */
-function penutup(soal, jawaban) {
-  const { kunci, opsi, uraian } = soal;
-  const alasan = uraian.keliru?.[jawaban];
+/** Jawaban benar dan jebakannya, sesudah semua langkah terbuka. @param {Soal} soal */
+function penutup({ kunci, opsi, uraian }) {
   return h('div', { class: 'uraian-akhir' },
-    h('p', { class: 'putusan-ya' }, h('b', {}, 'Jawaban benar'), ' ', LABEL_OPSI[kunci], '. ', opsi[kunci]),
-    jawaban != null && (jawaban === kunci
-      ? h('p', { class: 'putusan-ya' }, 'Jawaban Anda benar.')
-      : h('p', { class: 'putusan-tidak' }, 'Anda memilih ', LABEL_OPSI[jawaban], '. ', alasan)),
+    kunci !== undefined && h('p', { class: 'putusan-ya' }, h('b', {}, 'Jawaban benar'), ' ', LABEL_OPSI[kunci], '. ', opsi[kunci]),
     uraian.jebakan && h('p', { class: 'uraian-hati' }, h('b', {}, 'Hati-hati'), ' ', uraian.jebakan));
 }
 
@@ -82,7 +77,7 @@ function alasanPilihan(soal, jawaban) {
 
 /** @param {Soal} soal @param {Jawaban} jawaban */
 export function uraianSoal(soal, jawaban) {
-  const { inti, langkah, banding, pola, alasan } = soal.uraian;
+  const { inti, langkah, banding, pola, jebakan } = soal.uraian;
   const isi = h('div', { class: 'uraian-isi' });
   const petunjuk = h('p', { class: 'tersembunyi', role: 'status' });
   let terbuka = 0;
@@ -115,7 +110,7 @@ export function uraianSoal(soal, jawaban) {
       terbuka && pola && gambarDeret(pola, selesai),
       terbuka && banding && gambarBanding(banding, bukaP, selesai),
       ...isiLangkah,
-      selesai && !alasan && penutup(soal, jawaban),
+      selesai && ((langkah.some((l) => l.hitung.length) && soal.kunci !== undefined) || jebakan) && penutup(soal),
       h('div', { class: 'uraian-tombol' },
         !selesai && tombol(`Lihat langkah ${terbuka + 1}`, () => buka(terbuka + 1)),
         !selesai && tombol('Tampilkan semua', () => buka(langkah.length)),
@@ -130,7 +125,7 @@ export function uraianSoal(soal, jawaban) {
     h('p', { class: 'uraian-inti' }, inti),
     petunjuk,
     isi,
-    alasan && alasanPilihan(soal, jawaban),
+    alasanPilihan(soal, jawaban),
     h('details', { class: 'lipat-kecil uraian-lengkap' }, h('summary', {}, 'Baca penjelasan lengkap'), paragraf(soal.pembahasan)),
     soal.rujukan && h('p', { class: 'kecil redup' }, `Rujukan: ${soal.rujukan}`));
 }

@@ -20,6 +20,7 @@ export function buatSesi({ jenis, paket = null, soal, formasi, netra = false, na
     soal: [...soal],
     jawaban: Array(soal.length).fill(null),
     detik: Array(soal.length).fill(0),
+    ragu: Array(soal.length).fill(false),
     aktif: 0,
     tab: '',
   };
@@ -32,7 +33,7 @@ export const sisaMs = (sesi, sekarang = Date.now()) =>
 /** @param {Sesi} sesi */
 export const hitungJawaban = (sesi) => {
   const dijawab = sesi.jawaban.filter((j) => j !== null).length;
-  return { dijawab, belum: sesi.jawaban.length - dijawab };
+  return { dijawab, belum: sesi.jawaban.length - dijawab, ragu: sesi.ragu.filter(Boolean).length };
 };
 
 /** @param {Sesi} sesi */

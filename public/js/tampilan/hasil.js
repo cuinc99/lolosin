@@ -11,6 +11,9 @@ import { jeda, munculkan } from '../gerak.js';
 import { batangNilai, barisPilihan, kembaliKe, tidakDitemukan } from './bagian.js';
 import { barisRangka, tandaTunggu } from './memuat.js';
 import { ajakanCadangan } from './cadangan.js';
+import { bagikanKartu } from './kartu.js';
+import { bagianDukung } from './dukung.js';
+import { ikon } from '../ikon.js';
 
 export async function tampilHasil(id) {
   const r = simpanan.data.riwayat.find((x) => x.id === id);
@@ -50,6 +53,7 @@ export async function tampilHasil(id) {
     salah > 0
       ? h('a', { class: 'tombol tombol-utama tombol-besar', href: `#/pembahasan/${r.id}/salah` }, `Lihat pembahasan ${salah} soal yang kurang tepat`)
       : h('a', { class: 'tombol tombol-utama tombol-besar', href: `#/pembahasan/${r.id}/semua` }, 'Lihat pembahasan'),
+    h('button', { type: 'button', class: 'tombol tombol-besar', onclick: () => bagikanKartu(r, ambang) }, ikon('bagikan'), 'Bagikan kartu nilai'),
     pelajari.length > 0 && h('section', { class: 'bagian' }, h('h2', {}, 'Pelajari ini dulu'),
       h('p', { class: 'redup' }, 'Topik yang paling bisa menaikkan nilai Anda.'),
       h('div', { class: 'pilihan' }, pelajari.map((x) => barisPilihan({
@@ -66,6 +70,7 @@ export async function tampilHasil(id) {
     h('div', { class: 'tumpuk' },
       berikut && h('a', { class: 'tombol tombol-besar', href: `#/mulai/paket-${berikut}` }, `Lanjut ke Paket ${berikut}`),
       r.jenis !== 'acak' && h('a', { class: 'tombol tombol-besar', href: `#/mulai/${r.jenis === 'kilat' ? 'kilat' : `paket-${r.paket}`}` }, r.jenis === 'kilat' ? 'Tes singkat lagi' : `Ulangi ${judulTes(r)}`)),
+    bagianDukung(),
     h('p', {}, h('button', { type: 'button', class: 'tombol-teks tombol-teks-bahaya', onclick: hapus }, 'Hapus nilai ini')));
   return { el, judul: 'Nilai', tutup: catatan.tutup, tahan: catatan.sedangMenulis };
 }

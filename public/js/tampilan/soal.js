@@ -6,12 +6,14 @@ import { ikon } from '../ikon.js';
 import { simpanan } from '../konteks.js';
 import { ALASAN, SEBAB_LAPOR, kirimLaporan } from '../lapor.js';
 import { opsiTerbaik } from '../penilaian.js';
-import { uraianSoal } from './uraian.js';
 import { sibukkan } from './memuat.js';
 
 export function pokokSoal(soal) {
   return h('div', { class: 'soal-teks' },
     paragraf(soal.teks),
+    soal.tabel && h('table', { class: 'soal-tabel' },
+      h('caption', { class: 'tersembunyi' }, 'Tabel angka. Tanda tanya menandai angka yang dicari.'),
+      h('tbody', {}, soal.tabel.map((baris) => h('tr', {}, baris.map((v) => h('td', { class: v === '?' ? 'dicari' : null }, v)))))),
     soal.figural && h('div', { class: `figural figural-${soal.figural.bentuk}` },
       svg(svgPokok(soal.figural), { role: 'img', 'aria-label': 'Gambar soal. Uraian tiap pilihan tersedia pada opsi.' })));
 }
@@ -57,13 +59,6 @@ export function opsiSoal(soal, { terpilih, saatPilih = undefined, buka = false, 
     }));
 }
 
-/** @param {Soal} soal @param {Jawaban} jawaban */
-export const pembahasanSoal = (soal, jawaban) =>
-  soal.uraian ? uraianSoal(soal, jawaban) : h('div', { class: 'pembahasan' },
-    h('h3', {}, 'Pembahasan'),
-    paragraf(soal.pembahasan),
-    soal.rujukan && h('p', { class: 'kecil redup' }, `Rujukan: ${soal.rujukan}`));
-
 /** Tombol kecil di bawah pembahasan. Satu ketukan membuka alasannya, satu ketukan lagi mengirim. @param {Soal} soal */
 export function laporSoal(soal) {
   const sudah = () => h('span', { class: 'redup', tabindex: '-1' }, 'Sudah Anda laporkan. Terima kasih.');
@@ -95,5 +90,5 @@ export function laporSoal(soal) {
 
 export function teksSalinan(soal) {
   const kunci = soal.subtes === 'TKP' ? `Poin: ${soal.bobot.map((b, i) => `${LABEL_OPSI[i]}=${b}`).join(', ')}` : `Kunci: ${LABEL_OPSI[soal.kunci]}`;
-  return [`Soal ${soal.id}`, soal.teks, ...soal.opsi.map((o, i) => `${LABEL_OPSI[i]}. ${o}`), kunci].join('\n');
+  return [`Soal ${soal.id}`, soal.teks, ...(soal.tabel ?? []).map((b) => b.join(' | ')), ...soal.opsi.map((o, i) => `${LABEL_OPSI[i]}. ${o}`), kunci].join('\n');
 }

@@ -4,6 +4,7 @@ import { ikon } from '../ikon.js';
 
 /** @type {[rute: string, label: string, gambar: 'beranda'|'latihan'|'nilai'|'pengaturan'][]} */
 const MENU = [['', 'Beranda', 'beranda'], ['latihan', 'Latihan', 'latihan'], ['riwayat', 'Nilai', 'nilai'], ['pengaturan', 'Pengaturan', 'pengaturan']];
+const KAKI = [['tentang', 'Tentang Lolosin'], ['metodologi', 'Cara soal diperiksa'], ['perubahan', 'Koreksi soal'], ['privasi', 'Privasi'], ['ketentuan', 'Ketentuan'], ['kontak', 'Kontak'], ['dukung', 'Dukung']];
 const INDUK = { hasil: 'riwayat', pembahasan: 'riwayat', mulai: '', materi: 'latihan' };
 
 /** Benar untuk alamat yang ada di menu. */
@@ -32,7 +33,8 @@ export function gambarKerangka(kepala, kaki, bagian, polos) {
         h('a', { href: `#/${rute}` }, ikon(gambar), label)))));
     kaki.replaceChildren(h('footer', { class: 'kaki' },
       h('p', {}, 'Lolosin adalah simulasi latihan, bukan aplikasi resmi BKN. Soal disusun sendiri dari kisi-kisi dan pola tes tahun-tahun sebelumnya, bukan bocoran.'),
-      h('p', {}, h('a', { href: '#/info' }, 'Tentang tes SKD: aturan, jadwal, dan sumber'))));
+      h('p', {}, h('a', { href: '#/info' }, 'Tentang tes SKD: aturan, jadwal, dan sumber')),
+      h('nav', { class: 'kaki-tautan', 'aria-label': 'Tentang Lolosin' }, KAKI.map(([rute, label]) => h('a', { href: `#/${rute}` }, label)))));
   }
   tandaiMenu(kepala, bagian);
 }

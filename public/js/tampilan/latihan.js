@@ -7,7 +7,8 @@ import { soalHarian } from '../harian.js';
 import { hasilSoal, poinSoal, perluUlang } from '../penilaian.js';
 import { SUBTES, SUBTOPIK, URUTAN_SUBTES, subtopikDari } from '../skd.js';
 import { h, hariIni, pesan, tulisTanggal } from '../util.js';
-import { pokokSoal, opsiSoal, pembahasanSoal, laporSoal } from './soal.js';
+import { pokokSoal, opsiSoal, laporSoal } from './soal.js';
+import { uraianSoal } from './uraian.js';
 import { barisPilihan, kembaliKe } from './bagian.js';
 import { gulirKe, munculkan } from '../gerak.js';
 
@@ -119,7 +120,7 @@ function sesiLatihan({ judul, kembali, soal }) {
     const status = h('div', { role: 'status', tabindex: '-1', class: 'putusan' },
       terbuka && putusan(q));
     const isi = [pokokSoal(q), opsiSoal(q, { terpilih: pilih, saatPilih: (x) => { pilih = x; tutupTeguran?.(); }, buka: terbuka, nama: `latih-${i}` })];
-    const bahasan = terbuka ? [status, pembahasanSoal(q, pilih), h('p', { class: 'soal-kaki' }, laporSoal(q))] : [status];
+    const bahasan = terbuka ? [status(q, pilih), h('p', { class: 'soal-kaki' }, laporSoal(q))] : [status];
     kartu.replaceChildren(
       h('div', { class: 'soal-kepala' }, judulSoal, SUBTOPIK[q.subtopik].nama !== judul && h('span', { class: 'redup kecil' }, `${q.subtes}, ${SUBTOPIK[q.subtopik].nama}`)),
       ...isi, ...bahasan);

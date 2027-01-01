@@ -1,6 +1,6 @@
 // Penyimpanan di peramban (localStorage). Semua data yang masuk, baik dari cache maupun
 // dari berkas impor, disaring lewat `rapikan` sehingga data rusak tidak menjatuhkan aplikasi.
-import { FORMASI, JADWAL, JUMLAH_PAKET, SUBTOPIK, URUTAN_SUBTES, uraiId } from './skd.js';
+import { FORMASI, JADWAL, JUMLAH_PAKET, SUBTOPIK, URUTAN_SUBTES, idSah, uraiId } from './skd.js';
 import { saringAi } from './ai.js';
 import { tanggalSah, idBaru } from './util.js';
 
@@ -11,8 +11,6 @@ const MAKS_RIWAYAT = 150;
 const MAKS_LATIHAN = 300;
 const MAKS_CATATAN = 60;
 const MAKS_LAPOR = 500;
-// Persis id yang ada di bank: paket 1-20, TWK 01-30, TIU 01-35, TKP 01-45.
-export const POLA_ID = /^P([1-9]|1\d|20)-(TWK-(0[1-9]|[12]\d|30)|TIU-(0[1-9]|[12]\d|3[0-5])|TKP-(0[1-9]|[1-3]\d|4[0-5]))$/;
 
 /** @returns {DataPengguna} */
 export const dataBawaan = () => ({
@@ -38,7 +36,7 @@ const idAman = (x) => (typeof x === 'string' && /^[a-z0-9-]{1,40}$/i.test(x) ? x
 
 const rapikanTally = (t) => {
   const o = obj(t);
-  const hasil = {};
+  const hasil = /** @type {Tally} */ ({});
   for (const k of ['jumlah', 'maks', 'nilai', 'benar', 'kosong', 'detik']) hasil[k] = angka(o[k], 0, 1e6);
   return hasil;
 };
@@ -59,7 +57,7 @@ function rapikanHasil(x) {
 }
 
 const jawabanSah = (j) => j === null || bulatSah(j, 0, 4);
-const daftarSoalSah = (soal) => soal.length > 0 && soal.length <= 110 && new Set(soal).size === soal.length && soal.every((id) => typeof id === 'string' && POLA_ID.test(id));
+const daftarSoalSah = (soal) => soal.length > 0 && soal.length <= 110 && new Set(soal).size === soal.length && soal.every(idSah);
 
 /** @returns {Riwayat|null} */
 function rapikanRiwayat(x) {
@@ -114,7 +112,7 @@ function rapikanUlang(x) {
   const hasil = {};
   for (const [id, v] of Object.entries(obj(x))) {
     const o = obj(v);
-    if (POLA_ID.test(id) && bulatSah(o.kotak, 1, 5) && tanggalSah(o.jatuh)) {
+    if (idSah(id) && bulatSah(o.kotak, 1, 5) && tanggalSah(o.jatuh)) {
       hasil[id] = { kotak: o.kotak, jatuh: o.jatuh, salah: angka(o.salah, 1, 999, 1) };
     }
   }
@@ -122,7 +120,7 @@ function rapikanUlang(x) {
 }
 
 const rapikanTampil = (x) =>
-  Object.fromEntries(Object.entries(obj(x)).filter(([id, n]) => POLA_ID.test(id) && bulatSah(n, 1, 9999)));
+  Object.fromEntries(Object.entries(obj(x)).filter(([id, n]) => idSah(id) && bulatSah(n, 1, 9999)));
 
 /** Di atas batas, yang dibuang lebih dulu catatan tertua tanpa tulisan pengguna; yang terbaru selalu tinggal. */
 function pangkasCatatan(catatan) {
@@ -163,7 +161,7 @@ export function rapikan(mentah) {
   d.catatan = pangkasCatatan(saring(o.catatan, rapikanCatatan, Infinity).filter(berisi).sort((a, b) => a.dibuat - b.dibuat));
   d.ulang = rapikanUlang(o.ulang);
   d.tampil = rapikanTampil(o.tampil);
-  d.lapor = [...new Set(lar(o.lapor).filter((id) => typeof id === 'string' && POLA_ID.test(id)))].slice(-MAKS_LAPOR);
+  d.lapor = [...new Set(lar(o.lapor).filter(idSah))].slice(-MAKS_LAPOR);
   d.cadangan = angka(o.cadangan, 0, 1e14);
   dibuang += Object.keys(obj(o.ulang)).length - Object.keys(d.ulang).length;
   return { data: d, dibuang };
@@ -190,6 +188,7 @@ export function rapikanSesi(x) {
     soal: [...soal],
     jawaban: [...o.jawaban],
     detik: soal.map((_, i) => angka(lar(o.detik)[i], 0, 1e5)),
+    ragu: soal.map((_, i) => lar(o.ragu)[i] === true),
     aktif: bulatSah(o.aktif, 0, n - 1) ? o.aktif : 0,
     tab: teks(o.tab, 40),
   };

@@ -8,7 +8,8 @@ import { h } from '../util.js';
 import { munculkan } from '../gerak.js';
 import { kembaliKe } from './bagian.js';
 import { tandaTunggu } from './memuat.js';
-import { laporSoal, opsiSoal, pembahasanSoal, pokokSoal } from './soal.js';
+import { laporSoal, opsiSoal, pokokSoal } from './soal.js';
+import { uraianSoal } from './uraian.js';
 import { CUKUP_DATA, tandaTopik } from './latihan.js';
 
 export function tampilMateri(s) {
@@ -46,7 +47,7 @@ function contohSoal(s) {
     let baru;
     try {
       const q = (await muatSoal([id])).get(id);
-      baru = [pokokSoal(q), opsiSoal(q, { terpilih: null, buka: true, nama: 'contoh' }), pembahasanSoal(q, null), h('p', { class: 'soal-kaki' }, laporSoal(q))];
+      baru = [pokokSoal(q), opsiSoal(q, { terpilih: null, buka: true, nama: 'contoh' })(q, null), h('p', { class: 'soal-kaki' }, laporSoal(q))];
       const { tampil } = simpanan.data;
       if (!tampil[id]) { // latihan mendahulukan soal yang belum pernah dilihat
         tampil[id] = 1;

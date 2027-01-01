@@ -3,7 +3,7 @@ import { simpanan, TAB, pergi, gantiRute, terapkanSetelan } from '../konteks.js'
 import { muatSoal } from '../bank.js';
 import { selesaikanTes, judulTes } from '../alur.js';
 import { sisaMs, hitungJawaban, kosongPerSubtes, sesudahSimpan, sesudahLewat, catatWaktu } from '../ujian.js';
-import { SUBTES, LABEL_OPSI } from '../skd.js';
+import { SUBTOPIK, LABEL_OPSI } from '../skd.js';
 import { h, pesan, tanya, tulisJam } from '../util.js';
 import { pokokSoal, opsiSoal } from './soal.js';
 import { KUNCI_SIMPANAN } from '../simpanan.js';
@@ -38,6 +38,8 @@ export async function tampilUjian() {
   const elPosisi = h('p', { class: 'cat-posisi' });
   const elDijawab = h('b');
   const elBelum = h('b');
+  const elRagu = h('b');
+  const barisRagu = h('span', { class: 'cat-hitung-ragu' }, elRagu, ' ragu-ragu');
   const elSoal = h('div', { class: 'cat-isi' });
   const elPanel = h('nav', { class: 'cat-panel', 'aria-label': 'Daftar soal' });
   const kotak = sesi.soal.map((_, i) => h('button', { type: 'button', onclick: async () => { tutupPanel(); await pindah(i); } }));
@@ -45,7 +47,7 @@ export async function tampilUjian() {
   elPanel.append(
     h('div', { class: 'cat-panel-isi' },
       h('div', { class: 'cat-panel-judul' }, h('h2', {}, 'Daftar soal'), h('button', { type: 'button', class: 'tombol cat-tutup-panel', onclick: tutupPanel }, 'Kembali ke soal')),
-      h('p', { class: 'cat-hitung' }, h('span', { class: 'cat-dijawab' }, elDijawab, ' sudah dijawab'), h('span', { class: 'cat-belum' }, elBelum, ' belum dijawab')),
+      h('p', { class: 'cat-hitung' }, h('span', { class: 'cat-dijawab' }, elDijawab, ' sudah dijawab'), h('span', { class: 'cat-belum' }, elBelum, ' belum dijawab'), barisRagu),
       h('div', { class: 'cat-nomor' }, kotak)));
 
   const el = h('div', { class: 'cat' },
@@ -72,14 +74,16 @@ export async function tampilUjian() {
   }
 
   function perbarui() {
-    const { dijawab, belum } = hitungJawaban(sesi);
+    const { dijawab, belum, ragu } = hitungJawaban(sesi);
     elDijawab.textContent = String(dijawab);
     elBelum.textContent = String(belum);
+    elRagu.textContent = String(ragu);
+    barisRagu.hidden = !ragu;
     kotak.forEach((b, i) => {
       const j = sesi.jawaban[i];
-      b.className = j === null ? '' : 'ada';
+      b.className = sesi.ragu[i] ? 'ragu' : j === null ? '' : 'ada';
       b.replaceChildren(String(i + 1), ...(j === null ? [] : [h('i', {}, LABEL_OPSI[j])]));
-      b.setAttribute('aria-label', `Soal ${i + 1}, ${j === null ? 'belum dijawab' : `dijawab ${LABEL_OPSI[j]}`}`);
+      b.setAttribute('aria-label', `Soal ${i + 1}, ${j === null ? 'belum dijawab' : `dijawab ${LABEL_OPSI[j]}`}${sesi.ragu[i] ? ', ragu-ragu' : ''}`);
       if (i === sesi.aktif) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     });
@@ -91,9 +95,10 @@ export async function tampilUjian() {
     draf = sesi.jawaban[sesi.aktif];
     elPosisi.textContent = `Soal ${sesi.aktif + 1} dari ${n}`;
     const judul = h('h1', { tabindex: '-1' }, `Soal No. ${sesi.aktif + 1}`);
-    const isi = [pokokSoal(q), opsiSoal(q, { terpilih: draf, saatPilih: (i) => { draf = i; tutupTeguran?.(); } })];
+    const isi = [pokokSoal(q), opsiSoal(q, { terpilih: draf, saatPilih: (i) => { draf = i; tutupTeguran?.(); } }),
+      h('label', { class: 'cat-ragu' }, h('input', { type: 'checkbox', checked: sesi.ragu[sesi.aktif], onchange: (e) => tandaiRagu(e.target.checked) }), 'Tandai ragu-ragu')];
     elSoal.replaceChildren(
-      h('div', { class: 'cat-judul' }, judul, h('span', { class: 'redup' }, `${q.subtes}, ${SUBTES[q.subtes].awam}`),
+      h('div', { class: 'cat-judul' }, judul, h('span', { class: 'redup' }, `${q.subtes}, ${SUBTOPIK[q.subtopik].nama}`),
         h('span', { class: 'cat-huruf' },
           h('button', { type: 'button', class: 'tombol', 'aria-label': 'Perkecil huruf', onclick: () => ubahHuruf(-1) }, 'A−'),
           h('button', { type: 'button', class: 'tombol', 'aria-label': 'Perbesar huruf', onclick: () => ubahHuruf(1) }, 'A+'))),
@@ -158,17 +163,26 @@ export async function tampilUjian() {
     pindah(sesudahLewat(sesi));
   }
 
+  /** Tanda ini hanya pengingat: jawaban yang sudah disimpan tetap dinilai. */
+  function tandaiRagu(ya) {
+    if (usai || terkunci) return;
+    sesi.ragu[sesi.aktif] = ya;
+    simpan();
+    perbarui();
+  }
+
   async function mintaSelesai() {
     if (usai || terkunci || !await amankanPilihan()) return;
     simpan();
     perbarui();
-    const { dijawab, belum } = hitungJawaban(sesi);
+    const { dijawab, belum, ragu } = hitungJawaban(sesi);
     const rincian = Object.entries(kosongPerSubtes(sesi)).filter(([, k]) => k).map(([s, k]) => `${s} ${k}`).join(', ');
     const ya = await tanya({
       judul: 'Selesaikan ujian?',
       isi: [
         h('p', {}, `Anda menjawab ${dijawab} dari ${n} soal. Sisa waktu ${tulisJam(sisaMs(sesi))}.`),
         belum > 0 && h('p', {}, h('b', {}, `${belum} soal belum dijawab`), ` (${rincian}) dan bernilai 0. Jawaban salah tidak mengurangi nilai, jadi lebih baik diisi semua.`),
+        ragu > 0 && h('p', {}, h('b', {}, `${ragu} soal masih Anda tandai ragu-ragu.`), ' Jawaban yang sudah disimpan tetap dinilai.'),
       ],
       ya: 'Ya, saya sudah selesai',
       tidak: 'Tidak, lanjutkan menjawab',
@@ -245,6 +259,7 @@ export async function tampilUjian() {
       tutupTeguran?.();
     } else if (k === 'enter' && !(e.target instanceof HTMLButtonElement)) simpanLanjut();
     else if (k === 'l') lewati();
+    else if (k === 'r') elSoal.querySelector('.cat-ragu input').click();
     else if (k === 'arrowleft' && e.target.type !== 'radio') pindah(Math.max(0, sesi.aktif - 1));
     else if (k === 'arrowright' && e.target.type !== 'radio') pindah(Math.min(n - 1, sesi.aktif + 1));
     else return;

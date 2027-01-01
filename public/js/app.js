@@ -15,6 +15,13 @@ import { tampilRiwayat } from './tampilan/riwayat.js';
 import { tampilMateri } from './tampilan/materi.js';
 import { tampilPengaturan } from './tampilan/pengaturan.js';
 import { tampilInfo } from './tampilan/info.js';
+import { tampilTentang } from './tampilan/tentang.js';
+import { tampilMetodologi } from './tampilan/metodologi.js';
+import { tampilPerubahan } from './tampilan/perubahan.js';
+import { tampilPrivasi } from './tampilan/privasi.js';
+import { tampilKetentuan } from './tampilan/ketentuan.js';
+import { tampilKontak } from './tampilan/kontak.js';
+import { tampilDukung } from './tampilan/dukung.js';
 
 /** @type {Record<string, (...arg: string[]) => Tampilan | Promise<Tampilan>>} */
 const RUTE = {
@@ -28,6 +35,13 @@ const RUTE = {
   materi: tampilMateri,
   pengaturan: tampilPengaturan,
   info: tampilInfo,
+  tentang: tampilTentang,
+  metodologi: tampilMetodologi,
+  perubahan: () => tampilPerubahan(),
+  privasi: tampilPrivasi,
+  ketentuan: tampilKetentuan,
+  kontak: tampilKontak,
+  dukung: tampilDukung,
 };
 /** Alamat versi lama yang mungkin masih tersimpan sebagai penanda. */
 const PINDAH = { catatan: 'riwayat' };

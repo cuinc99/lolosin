@@ -65,3 +65,8 @@ export async function salin(teks, berhasil) {
     pesan('Tidak bisa menyalin di perangkat ini.');
   }
 }
+
+/** Bagian berisi bacaan: satu judul, lalu paragraf atau daftar. */
+export const bagian = (judul, ...isi) => h('section', { class: 'bagian' }, h('h2', {}, judul), isi.map((x) => (typeof x === 'string' ? h('p', {}, x) : x)));
+export const butir = (...isi) => h('ul', {}, isi.map((x) => h('li', {}, x)));
+export const tautanLuar = (url, teks) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, teks);
