@@ -4,37 +4,37 @@
 export const MUTU = {
   semua: {
     jumlah: 2200,
-    sepakat: 1735,
-    dicekMesin: 1735,
+    sepakat: 2198,
+    dicekMesin: 2200,
     ditinjauManusia: 0,
-    draf: 465
+    draf: 0
   },
   subtes: {
     TWK: {
       jumlah: 600,
-      sepakat: 596,
-      dicekMesin: 596,
+      sepakat: 600,
+      dicekMesin: 600,
       ditinjauManusia: 0,
-      draf: 4
+      draf: 0
     },
     TIU: {
       jumlah: 700,
-      sepakat: 579,
-      dicekMesin: 579,
+      sepakat: 698,
+      dicekMesin: 700,
       ditinjauManusia: 0,
-      draf: 121
+      draf: 0
     },
     TKP: {
       jumlah: 900,
-      sepakat: 560,
-      dicekMesin: 560,
+      sepakat: 900,
+      dicekMesin: 900,
       ditinjauManusia: 0,
-      draf: 340
+      draf: 0
     }
   },
   sampel: {
-    jumlah: 0,
-    benar: 0,
-    bawah: 0
+    jumlah: 200,
+    benar: 200,
+    bawah: 98.1
   }
 };

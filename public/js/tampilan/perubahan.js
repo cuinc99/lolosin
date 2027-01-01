@@ -20,7 +20,6 @@ const RILIS = [
     'Pembahasan langkah demi langkah, Belajar hari ini, laporan soal, dan pengingat cadangan.',
   ]],
 ];
-const BAGIAN = { teks: 'teks soal', opsi: 'pilihan', alasan: 'alasan', pembahasan: 'pembahasan', rujukan: 'rujukan', bobot: 'poin', kunci: 'kunci' };
 
 /** @typedef {{ tanggal: string, id: string, bagian: string[], kunci: boolean, ket: string }} Koreksi */
 /** @returns {Promise<Koreksi[]>} */
@@ -52,6 +51,6 @@ export async function tampilPerubahan(koreksi = undefined) {
         `${daftar.length} soal pernah dibetulkan atau dipertegas. ${kunci ? `${kunci} di antaranya berubah kuncinya.` : 'Tidak ada yang berubah kuncinya, jadi nilai lama Anda tetap berlaku.'}`,
         [...perTanggal].sort(([a], [b]) => b.localeCompare(a)).map(([tanggal, isi]) =>
           h('details', { class: 'lipat' }, h('summary', {}, `${tulisTanggalKoreksi(tanggal)}, ${isi.length} soal`),
-            h('ul', {}, isi.map((x) => h('li', {}, h('b', {}, sebutSoal(x.id)), ` (${SUBTOPIK[subtopikId(x.id)].nama}, ${x.bagian.map((b) => BAGIAN[b] ?? b).join(' dan ')}). `, x.ket))))))),
+            h('ul', {}, isi.map((x) => h('li', {}, h('b', {}, sebutSoal(x.id)), ` (${SUBTOPIK[subtopikId(x.id)].nama}, ${x.bagian.join(', ')}). `, x.ket))))))),
   };
 }

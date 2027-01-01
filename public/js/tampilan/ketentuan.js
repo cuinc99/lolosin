@@ -23,7 +23,7 @@ export function tampilKetentuan() {
       bagian('Data Anda ada pada Anda',
         'Nilai hanya tersimpan di perangkat Anda. Buat cadangan sendiri, karena kami tidak bisa mengembalikan data yang hilang.'),
       bagian('Dukungan bersifat sukarela',
-        'Donasi, bila nanti dibuka, tidak memberi nilai lebih, tidak membuka soal khusus, dan tidak mempengaruhi kelulusan.'),
+        'Donasi, bila nanti dibuka, tidak memberi nilai lebih, tidak membuka soal khusus, dan tidak memengaruhi kelulusan.'),
       h('p', { class: 'kecil redup' }, 'Berlaku sejak 2 Januari 2027.')),
   };
 }

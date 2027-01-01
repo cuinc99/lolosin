@@ -39,9 +39,10 @@ const BENTUK = {
     });
     return poligon(titik, b);
   },
+  // Tanpa `f`, kepala panahnya penuh.
   panah: (b) => {
     const u = b.u;
-    return `<g${putar(b)}><line x1="0" y1="${u}" x2="0" y2="${-u * 0.4}" ${GARIS_TEBAL}/><polygon points="0,${-u} ${-u * 0.5},${-u * 0.3} ${u * 0.5},${-u * 0.3}" fill="currentColor"/></g>`;
+    return `<g${putar(b)}><line x1="0" y1="${u}" x2="0" y2="${bulat(-u * 0.3)}" ${GARIS_TEBAL}/>${poligon([[0, -u], [-u * 0.5, -u * 0.3], [u * 0.5, -u * 0.3]], { f: b.f ?? 1 })}</g>`;
   },
   bendera: (b) =>
     `<g${putar(b)}><line x1="-7" y1="19" x2="-7" y2="-19" ${GARIS}/>${poligon([[-7, -19], [12, -11], [-7, -3]], b)}</g>`,

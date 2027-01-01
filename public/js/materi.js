@@ -193,7 +193,7 @@ export const MATERI = {
     poin: [
       'Pelajari dulu kebiasaan setempat sebelum menilai atau mengubahnya.',
       'Perbedaan bahasa, adat, dan agama diakomodasi tanpa mengorbankan aturan dan mutu kerja.',
-      'Candaan atau stereotip yang merendahkan perlu ditanggapi, dengan cara yang tidak mempermalukan.',
+      'Candaan atau stereotipe yang merendahkan perlu ditanggapi, dengan cara yang tidak mempermalukan.',
       'Libatkan semua kelompok dalam kegiatan, bukan hanya mayoritas.',
     ],
     kiat: 'Toleransi pasif (membiarkan) nilainya lebih rendah daripada membangun interaksi dan saling memahami.',
