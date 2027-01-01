@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /soal/
+
+Sitemap: https://lolosin.cuinc99.dev/sitemap.xml

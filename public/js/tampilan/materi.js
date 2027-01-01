@@ -47,7 +47,7 @@ function contohSoal(s) {
     let baru;
     try {
       const q = (await muatSoal([id])).get(id);
-      baru = [pokokSoal(q), opsiSoal(q, { terpilih: null, buka: true, nama: 'contoh' })(q, null), h('p', { class: 'soal-kaki' }, laporSoal(q))];
+      baru = [pokokSoal(q), opsiSoal(q, { terpilih: null, buka: true, nama: 'contoh' }), uraianSoal(q, null), h('p', { class: 'soal-kaki' }, laporSoal(q))];
       const { tampil } = simpanan.data;
       if (!tampil[id]) { // latihan mendahulukan soal yang belum pernah dilihat
         tampil[id] = 1;

@@ -2,6 +2,7 @@
 // (misalnya variabel dipakai sebelum dibuat), bukan tampilan atau tata letaknya.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { GudangTiruan, buatRiwayat, salahSatu } from './bantu.js';
 
 class Simpul {
@@ -67,11 +68,14 @@ async function render(berkas, nama, ...arg) {
   return isi;
 }
 
+const KOREKSI = JSON.parse(readFileSync(new URL('../public/data/koreksi.json', import.meta.url), 'utf8'));
 const LAYAR_UMUM = [
   ['beranda', 'tampilBeranda'], ['latihan', 'tampilLatihan'], ['latihan', 'tampilLatihan', 'TKP'],
   ['latihan', 'tampilLatihan', 'fokus', 'matriks'], ['latihan', 'tampilLatihan', 'fokus', 'TWK'], ['latihan', 'tampilLatihan', 'ulang'], ['latihan', 'tampilLatihan', 'hari-ini'],
   ['riwayat', 'tampilRiwayat'], ['materi', 'tampilMateri'], ['materi', 'tampilMateri', 'deret'],
   ['pengaturan', 'tampilPengaturan'], ['info', 'tampilInfo'],
+  ['tentang', 'tampilTentang'], ['metodologi', 'tampilMetodologi'], ['perubahan', 'tampilPerubahan', KOREKSI],
+  ['privasi', 'tampilPrivasi'], ['ketentuan', 'tampilKetentuan'], ['kontak', 'tampilKontak'], ['dukung', 'tampilDukung'],
   ['persiapan', 'tampilPersiapan', 'paket-1'], ['persiapan', 'tampilPersiapan', 'paket-20'], ['persiapan', 'tampilPersiapan', 'kilat'],
 ];
 

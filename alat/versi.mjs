@@ -6,13 +6,14 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const PUBLIK = fileURLToPath(new URL('../public/', import.meta.url));
-const LEWATI = new Set(['sw.js', '_headers', '404.html']);
+// Halaman statis dan gambar untuk berbagi hanya dibuka dari luar aplikasi, jadi tidak ikut disimpan untuk luring.
+const LEWATI = (f) => ['sw.js', '_headers', '404.html', 'robots.txt', 'sitemap.xml', 'ikon/bagikan.png'].includes(f) || f.startsWith('panduan/');
 
 export function susun(isiSw = readFileSync(`${PUBLIK}sw.js`, 'utf8')) {
   const berkas = readdirSync(PUBLIK, { recursive: true, withFileTypes: true })
     .filter((d) => d.isFile())
     .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').replace(/\/{2,}/g, '/').slice(PUBLIK.length))
-    .filter((f) => !LEWATI.has(f))
+    .filter((f) => !LEWATI(f))
     .sort();
   const sidik = createHash('sha256');
   for (const f of berkas) sidik.update(f).update('\0').update(readFileSync(PUBLIK + f)).update('\0');

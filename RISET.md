@@ -95,7 +95,7 @@ Sumber: KepmenPANRB 674/2026 Lampiran I huruf F angka 1. Label: Terverifikasi. K
 | TIU verbal | Analitis | menyusun kombinasi yang sah dari seperangkat syarat | 5 |
 | TIU numerik | Berhitung | hitungan sederhana | 4 |
 | TIU numerik | Deret angka | pola hubungan angka | 4 |
-| TIU numerik | Perbandingan kuantitatif | simpulan dari dua atau tiga data kuantitatif | 4 |
+| TIU numerik | Perbandingan kuantitatif | simpulan dari dua atau tiga data kuantitatif; di Lolosin 2 soal P/Q/R dan 2 soal kecukupan data | 4 |
 | TIU numerik | Soal cerita | analisis kuantitatif dari informasi yang diberikan | 4 |
 | TIU figural | Serial | pola hubungan dalam bentuk gambar | 2 |
 | TIU figural | Analogi | hubungan dua gambar diterapkan pada pasangan lain | 2 |
@@ -158,7 +158,9 @@ Perbedaan yang disengaja di Lolosin:
 - Tidak ada logo, lambang, atau nama BKN, dan selalu tertulis bahwa ini bukan aplikasi resmi.
 - "Selesai Ujian" bisa dipakai kapan saja, dengan peringatan jumlah soal yang masih kosong.
 - Pilihan yang belum disimpan tidak hilang diam-diam: aplikasi bertanya dulu sebelum pindah soal.
-- Tanda ragu-ragu, kertas buram, lompat subtes, saringan nomor, dan mode ketat dihapus pada 26 Desember 2026 supaya layarnya sederhana. Tata letaknya kini lebih dekat ke CAT, yang juga tidak punya alat itu.
+- Kertas buram, lompat subtes, saringan nomor, dan mode ketat dihapus pada 26 Desember 2026 supaya layarnya sederhana, lebih dekat ke CAT.
+- Tanda ragu-ragu dikembalikan pada 2 Januari 2027 atas permintaan pemilik. Panduan CAT di atas tidak menyebut tombol ini, jadi peserta jangan mengandalkannya di tes asli.
+- Label materi di atas soal ("TWK, Nasionalisme") mengikuti baris submateri di CAT.
 
 ### Tata tertib
 

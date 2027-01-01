@@ -4,8 +4,8 @@ import { h } from '../util.js';
 import { ringkasMutu } from './metodologi.js';
 
 const luar = (url, teks) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, teks);
-const KEPMEN = 'https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf';
-const JADWAL = [
+export const KEPMEN = 'https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf';
+export const JADWAL_SELEKSI = [
   ['Pendaftaran', '27 November – 27 Desember 2026 (diperpanjang dari 21 Desember)'],
   ['Hasil seleksi administrasi', '5–8 Januari 2027'],
   ['Masa sanggah', '9–11 Januari 2027'],
@@ -43,7 +43,7 @@ export function tampilInfo() {
               : h('td', { colspan: '4' }, 'Tidak ada angka tetap')))))),
         h('p', { class: 'kecil redup' }, 'Tanda – berarti tidak diatur tersendiri untuk formasi itu.')),
       h('section', { class: 'bagian' }, h('h2', {}, 'Jadwal'),
-        h('ul', {}, JADWAL.map(([a, b]) => h('li', {}, h('b', {}, `${a}: `), b)))),
+        h('ul', {}, JADWAL_SELEKSI.map(([a, b]) => h('li', {}, h('b', {}, `${a}: `), b)))),
       h('section', { class: 'bagian' }, h('h2', {}, 'Pada hari tes'),
         h('ul', {}, HARI_TES.map((x) => h('li', {}, x)))),
       h('section', { class: 'bagian' }, h('h2', {}, 'Data Anda di Lolosin'),

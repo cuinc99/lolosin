@@ -120,7 +120,7 @@ function sesiLatihan({ judul, kembali, soal }) {
     const status = h('div', { role: 'status', tabindex: '-1', class: 'putusan' },
       terbuka && putusan(q));
     const isi = [pokokSoal(q), opsiSoal(q, { terpilih: pilih, saatPilih: (x) => { pilih = x; tutupTeguran?.(); }, buka: terbuka, nama: `latih-${i}` })];
-    const bahasan = terbuka ? [status(q, pilih), h('p', { class: 'soal-kaki' }, laporSoal(q))] : [status];
+    const bahasan = terbuka ? [status, uraianSoal(q, pilih), h('p', { class: 'soal-kaki' }, laporSoal(q))] : [status];
     kartu.replaceChildren(
       h('div', { class: 'soal-kepala' }, judulSoal, SUBTOPIK[q.subtopik].nama !== judul && h('span', { class: 'redup kecil' }, `${q.subtes}, ${SUBTOPIK[q.subtopik].nama}`)),
       ...isi, ...bahasan);

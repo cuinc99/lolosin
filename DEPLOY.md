@@ -18,6 +18,12 @@ membuat database D1 `lolosin-laporan` dan menulis id-nya ke `wrangler.jsonc`; bi
 Simpan perubahan berkas itu. Tabelnya dibuat otomatis saat laporan pertama masuk, jadi sebelum itu `npm run laporan`
 menjawab "no such table". Laporan dibatasi 6 per menit per alamat dan 100 per hari untuk semua pengunjung.
 
+## Sebelum menayangkan `perbaikan-rilis`
+
+Baca [laporan/keputusan-pemilik.md](laporan/keputusan-pemilik.md). Halaman statis `public/panduan/` disajikan Cloudflare tanpa
+akhiran `.html` (bawaan `html_handling`), sesuai alamat di `public/sitemap.xml`. Sesudah tayang, daftarkan sitemap itu di
+Google Search Console bila ingin lebih cepat ditemukan.
+
 ## Catatan rilis pertama: lewat API
 
 **Status: sudah tayang 24 Des 2026** di https://lolosin.cuinc99.dev, mengikuti langkah di bawah.

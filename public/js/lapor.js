@@ -1,4 +1,6 @@
 // Klien /api/lapor. Yang dikirim hanya nomor soal dan satu alasan dari daftar ini.
+import { PEMILIK } from './pemilik.js';
+
 /** @type {Record<string, string>} */
 export const ALASAN = {
   kunci: 'Kunci jawabannya salah',
@@ -27,4 +29,19 @@ export async function kirimLaporan(soal, alasan, { ambil = globalThis.fetch, dar
   } catch {
     return 'gagal';
   }
+}
+
+/** Isi laporan bila dikirim lewat jalur lain: nomor soal dan alasannya saja. @param {string} soal @param {string} alasan */
+export const teksLaporan = (soal, alasan) => `Laporan soal Lolosin\nNomor soal: ${soal}\nMasalah: ${ALASAN[alasan]}`;
+
+/**
+ * Jalan lain saat server tidak bisa dihubungi: email atau WhatsApp dengan isi yang sudah siap.
+ * Null bila pemilik belum mengisi kontaknya.
+ * @param {string} soal @param {string} alasan @returns {{ url: string, nama: string } | null}
+ */
+export function jalurLain(soal, alasan, { email, pesan } = PEMILIK) {
+  const isi = encodeURIComponent(teksLaporan(soal, alasan));
+  if (email) return { url: `mailto:${email}?subject=${encodeURIComponent(`Laporan soal ${soal}`)}&body=${isi}`, nama: 'email' };
+  if (/^https:\/\/wa\.me\/\d+$/.test(pesan)) return { url: `${pesan}?text=${isi}`, nama: 'WhatsApp' };
+  return null;
 }

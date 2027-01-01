@@ -100,6 +100,45 @@ test('papan ketik: huruf memilih, Enter menyimpan, L melewati', async ({ page })
   expect((await sesi(page)).jawaban.slice(0, 3)).toEqual([1, null, null]);
 });
 
+test('ragu-ragu: ditandai lewat kotak atau huruf R, bertahan sesudah dimuat ulang, dan diingatkan sebelum selesai', async ({ page, isMobile }) => {
+  await mulai(page);
+  await page.getByLabel('Tandai ragu-ragu').check();
+  await jawab(page, 1);
+  await page.keyboard.press('r');
+  await expect(page.getByLabel('Tandai ragu-ragu')).toBeChecked();
+  await tombol(page, 'Lewatkan Soal Ini').click();
+  await expect(page.getByLabel('Tandai ragu-ragu')).not.toBeChecked();
+  expect((await sesi(page)).ragu.slice(0, 3)).toEqual([true, true, false]);
+
+  await page.reload();
+  await expect(nomor(page, 3)).toBeVisible();
+  if (isMobile) await tombol(page, 'Daftar soal').click();
+  await expect(page.locator('.cat-hitung-ragu')).toHaveText('2 ragu-ragu');
+  await tombol(page, 'Soal 1, dijawab B, ragu-ragu').click();
+  await page.getByLabel('Tandai ragu-ragu').uncheck();
+  await tombol(page, 'Selesai Ujian').click();
+  await expect(page.getByRole('dialog')).toContainText('1 soal masih Anda tandai ragu-ragu');
+  await tombol(page, 'Ya, saya sudah selesai').click();
+  await expect(page.locator('.vonis')).toBeVisible();
+  expect((await data(page)).riwayat[0].jawaban[0]).toBe(1); // tanda ragu tidak menghapus jawaban
+});
+
+test('kartu nilai: terlihat dulu, disimpan sebagai gambar, dan tidak menyebut data pribadi', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  await mulai(page);
+  await jawab(page, 1);
+  await selesai(page);
+  await tombol(page, 'Bagikan kartu nilai').click();
+  const kartu = page.getByRole('dialog').getByRole('img');
+  await expect(kartu).toBeVisible();
+  expect(await kartu.getAttribute('aria-label')).toMatch(/^Kartu nilai Tes singkat: \d+ dari 110\. (Lolos|Belum lolos) nilai minimal \(perkiraan\)\.$/);
+  const unduhan = page.waitForEvent('download');
+  await tombol(page, 'Simpan gambar').click();
+  const berkas = await unduhan;
+  expect(berkas.suggestedFilename()).toBe('lolosin-tes-singkat.png');
+  expect([...(await readFile(await berkas.path())).subarray(1, 4)]).toEqual([...Buffer.from('PNG')]);
+});
+
 test('mode kontras tinggi: jawaban terpilih dan soal yang sudah dijawab tetap terlihat', async ({ page, isMobile }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await mulai(page);
@@ -262,7 +301,8 @@ test('data dari versi lama tetap terbaca, dan alamat catatan lama dialihkan', as
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap');
 });
 
-const HALAMAN = ['', 'mulai/paket-1', 'mulai/kilat', 'latihan', 'latihan/TKP', 'latihan/fokus/serial', 'latihan/ulang', 'latihan/hari-ini', 'riwayat', 'materi/deret', 'pengaturan', 'info'];
+const HALAMAN = ['', 'mulai/paket-1', 'mulai/kilat', 'latihan', 'latihan/TKP', 'latihan/fokus/serial', 'latihan/ulang', 'latihan/hari-ini', 'riwayat', 'materi/deret', 'pengaturan', 'info',
+  'tentang', 'metodologi', 'perubahan', 'privasi', 'ketentuan', 'kontak', 'dukung'];
 for (const rute of HALAMAN) {
   test(`halaman "${rute || 'beranda'}" terbuka dan tidak melebar, juga di layar sempit dengan huruf terbesar`, async ({ page }) => {
     // clientWidth, bukan innerWidth: di ponsel innerWidth ikut melebar bersama isi yang meluber.

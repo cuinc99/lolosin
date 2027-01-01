@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { susun } from '../alat/versi.mjs';
+import { susunHalaman } from '../alat/halaman.mjs';
+import { bacaBank } from '../alat/bank-berkas.mjs';
+import { PEMILIK } from '../public/js/pemilik.js';
 import worker from '../worker/index.js';
 
 const AKAR = fileURLToPath(new URL('../', import.meta.url));
 const baca = (f) => readFileSync(AKAR + f, 'utf8');
+const panduan = Object.keys(susunHalaman()).filter((f) => f.endsWith('.html')).map((f) => `public/${f}`);
 const skrip = readdirSync(`${AKAR}public/js`, { recursive: true }).map(String).filter((f) => f.endsWith('.js')).map((f) => `public/js/${f.replaceAll('\\', '/')}`);
 
 test('daftar berkas dan versi di sw.js terkini (perbaiki dengan: node alat/versi.mjs)', () => {
@@ -27,9 +31,22 @@ test('semua impor menunjuk ke berkas yang ada dan tidak keluar dari proyek', () 
 
 test('tidak ada HTML mentah atau evaluasi kode di aplikasi', () => {
   for (const f of skrip) assert.doesNotMatch(baca(f), /\.innerHTML|\.outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/, f);
-  for (const f of ['public/index.html', 'public/404.html']) {
+  for (const f of ['public/index.html', 'public/404.html', ...panduan]) {
     assert.doesNotMatch(baca(f), /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son\w+=/, `${f} harus lolos CSP tanpa inline`);
-    assert.doesNotMatch(baca(f), /(?:src|href)="https?:/, `${f} tidak memuat sumber luar`);
+    assert.doesNotMatch(baca(f).replace(/<link rel="canonical"[^>]*>/, ''), /src="https?:|<link[^>]*href="https?:/, `${f} tidak memuat sumber luar`);
+  }
+});
+
+test('halaman statis terkini, beralamat benar, dan gambarnya ada (perbaiki dengan: node alat/halaman.mjs)', () => {
+  for (const [f, isi] of Object.entries(susunHalaman())) assert.equal(baca(`public/${f}`), isi, f);
+  const asal = `https://${PEMILIK.situs}`;
+  const peta = [...baca('public/sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  const kanonik = ['public/index.html', ...panduan].map((f) => baca(f).match(/<link rel="canonical" href="(.*?)">/)[1]);
+  assert.deepEqual([...peta].sort(), [...kanonik].sort());
+  assert.ok(baca('public/robots.txt').includes(`Sitemap: ${asal}/sitemap.xml`));
+  for (const f of ['public/index.html', ...panduan]) {
+    const gambar = baca(f).match(/og:image" content="(.*?)"/)[1];
+    assert.ok(gambar.startsWith(asal) && existsSync(`${AKAR}public${gambar.slice(asal.length)}`), `${f}: ${gambar}`);
   }
 });
 
@@ -48,7 +65,18 @@ test('Worker satu berkas tanpa impor dan di bawah 13 KB', () => {
 });
 
 test('penafian bukan aplikasi resmi tampil di halaman, layar ujian, dan manifes', () => {
-  for (const f of ['public/index.html', 'public/manifest.webmanifest', 'public/js/tampilan/kerangka.js', 'public/js/tampilan/ujian.js', 'public/js/tampilan/info.js']) {
+  for (const f of ['public/index.html', ...panduan, 'public/manifest.webmanifest', 'public/js/tampilan/kerangka.js', 'public/js/tampilan/ujian.js', 'public/js/tampilan/info.js']) {
     assert.match(baca(f), /bukan aplikasi resmi BKN/i, f);
   }
+});
+
+test('log koreksi menunjuk soal yang ada, dengan istilah yang seragam, sekali per tanggal', () => {
+  const daftar = JSON.parse(baca('public/data/koreksi.json'));
+  const id = new Set(bacaBank().map((q) => q.id));
+  for (const x of daftar) {
+    assert.ok(id.has(x.id), x.id);
+    assert.ok(x.ket && typeof x.kunci === 'boolean', x.id);
+    for (const b of x.bagian) assert.ok(['kalimat soal', 'pilihan jawaban', 'pembahasan', 'rujukan', 'gambar', 'kunci', 'poin'].includes(b), `${x.id}: ${b}`);
+  }
+  assert.equal(new Set(daftar.map((x) => x.tanggal + x.id)).size, daftar.length);
 });

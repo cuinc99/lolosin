@@ -1,10 +1,10 @@
 // Menampilkan satu soal: teks, gambar figural, dan opsi. Dipakai ujian, latihan, dan pembahasan.
 import { LABEL_OPSI } from '../skd.js';
 import { svgPokok, svgOpsi } from '../figural.js';
-import { h, svg, paragraf, pesan, pilihSatu } from '../util.js';
+import { h, svg, paragraf, pesan, pilihSatu, tanya } from '../util.js';
 import { ikon } from '../ikon.js';
 import { simpanan } from '../konteks.js';
-import { ALASAN, SEBAB_LAPOR, kirimLaporan } from '../lapor.js';
+import { ALASAN, SEBAB_LAPOR, jalurLain, kirimLaporan, teksLaporan } from '../lapor.js';
 import { opsiTerbaik } from '../penilaian.js';
 import { sibukkan } from './memuat.js';
 
@@ -75,7 +75,14 @@ export function laporSoal(soal) {
     const hasil = await kirimLaporan(soal.id, alasan);
     if (hasil !== 'terkirim') {
       pulihkan();
-      pesan(SEBAB_LAPOR[hasil]);
+      const lain = jalurLain(soal.id, alasan);
+      if (!lain) pesan(SEBAB_LAPOR[hasil]);
+      else if (await tanya({
+        judul: 'Laporan belum terkirim',
+        isi: [h('p', {}, SEBAB_LAPOR[hasil]), h('p', {}, `Anda juga bisa mengirimnya lewat ${lain.nama}. Isinya sudah disiapkan:`), h('div', { class: 'kertas' }, paragraf(teksLaporan(soal.id, alasan)))],
+        ya: `Kirim lewat ${lain.nama}`,
+        tidak: 'Nanti saja',
+      })) open(lain.url, '_blank', 'noopener');
       return;
     }
     simpanan.data.lapor.push(soal.id);
