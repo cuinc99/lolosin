@@ -1,0 +1,120 @@
+{"n":1,"jawab":"C","yakin":"tinggi","pola":"dua bentuk bertukar posisi sambil bertukar warna","masalah":""}
+{"n":2,"jawab":"D","yakin":"tinggi","pola":"diputar 45 derajat searah jarum jam dan warna dibalik","masalah":""}
+{"n":3,"jawab":"E","yakin":"tinggi","pola":"ruji bertambah satu tiap 45 derajat searah jarum jam, titik di ruji terbaru","masalah":""}
+{"n":4,"jawab":"B","yakin":"tinggi","pola":"kolom mengurangi sisi poligon (8-7-6), baris mengurangi titik (5-3-1)","masalah":""}
+{"n":5,"jawab":"B","yakin":"tinggi","pola":"jumlah sisi poligon bertambah satu, jumlah titik berkurang dua","masalah":""}
+{"n":6,"jawab":"C","yakin":"tinggi","pola":"bentuk luar hilang, bentuk dalam membesar dan warnanya dibalik","masalah":""}
+{"n":7,"jawab":"C","yakin":"tinggi","pola":"diputar 135 derajat searah jarum jam dan warna dibalik","masalah":""}
+{"n":8,"jawab":"A","yakin":"tinggi","pola":"kotak hitam melompat sudut searah jarum jam, lingkaran bergeser tepi berlawanan arah","masalah":""}
+{"n":9,"jawab":"C","yakin":"tinggi","pola":"bentuk luar hilang, bentuk dalam membesar dan warnanya dibalik","masalah":""}
+{"n":10,"jawab":"D","yakin":"tinggi","pola":"kotak hitam dan lingkaran bergeser ke kanan tiap kolom dan ke bawah tiap baris","masalah":""}
+{"n":11,"jawab":"D","yakin":"tinggi","pola":"diputar 180 derajat dan warna dibalik","masalah":""}
+{"n":12,"jawab":"D","yakin":"tinggi","pola":"bentuk luar dan dalam lengkap tiap baris-kolom; warna isi hitam-abu-putih tiap kolom","masalah":""}
+{"n":13,"jawab":"C","yakin":"tinggi","pola":"setengah lingkaran berputar 90 derajat berlawanan jarum jam; kotak bergeser sudut searah jarum jam (putih-abu-hitam)","masalah":""}
+{"n":14,"jawab":"B","yakin":"tinggi","pola":"tiap kolom diputar 135 derajat searah jarum jam dan warna hitam-abu-putih","masalah":""}
+{"n":15,"jawab":"D","yakin":"tinggi","pola":"bentuk luar dan dalam bertukar tempat, luar tetap putih dan dalam tetap hitam","masalah":""}
+{"n":16,"jawab":"E","yakin":"tinggi","pola":"sisi poligon dan jumlah titik bertambah satu tiap ke kanan atau ke bawah","masalah":""}
+{"n":17,"jawab":"D","yakin":"tinggi","pola":"bentuk per baris, warna per kolom (abu-putih-hitam), jumlah 1-2-3 lengkap tiap baris dan kolom","masalah":""}
+{"n":18,"jawab":"C","yakin":"tinggi","pola":"bentuk luar hilang, bentuk dalam membesar dan warnanya dibalik","masalah":""}
+{"n":19,"jawab":"B","yakin":"tinggi","pola":"diputar 90 derajat berlawanan jarum jam dan warna dibalik","masalah":""}
+{"n":20,"jawab":"D","yakin":"tinggi","pola":"sisi poligon dan jumlah titik masing-masing berkurang satu tiap langkah","masalah":""}
+{"n":21,"jawab":"A","yakin":"tinggi","pola":"titik berpindah sudut searah jarum jam, warna bintang berulang putih-hitam-abu","masalah":""}
+{"n":22,"jawab":"C","yakin":"tinggi","pola":"bentuk per baris, warna per kolom (putih-abu-hitam), jumlah 1-2-3 lengkap tiap baris-kolom","masalah":""}
+{"n":23,"jawab":"E","yakin":"tinggi","pola":"kotak hitam maju searah jarum jam di tepi; lingkaran mundur tiap kolom, maju tiap baris","masalah":""}
+{"n":24,"jawab":"B","yakin":"tinggi","pola":"titik bergantian sudut kanan atas dan kiri bawah; warna segi enam berulang hitam-putih-abu","masalah":""}
+{"n":25,"jawab":"D","yakin":"tinggi","pola":"bentuk luar dan dalam lengkap tiap baris-kolom; warna isi putih-hitam-abu tiap kolom","masalah":""}
+{"n":26,"jawab":"A","yakin":"tinggi","pola":"pola selang-seling; posisi ganjil poligon hitam bertambah satu sisi (4-5-6)","masalah":""}
+{"n":27,"jawab":"E","yakin":"tinggi","pola":"bentuk luar masuk ke dalam di langkah berikutnya (siklus 4 bentuk), warna isi hitam-putih-abu","masalah":""}
+{"n":28,"jawab":"E","yakin":"tinggi","pola":"semua titik di luar bentuk berpindah ke dalam bentuk","masalah":""}
+{"n":29,"jawab":"B","yakin":"tinggi","pola":"bentuk luar hilang, bentuk dalam membesar dan warnanya dibalik","masalah":""}
+{"n":30,"jawab":"D","yakin":"tinggi","pola":"panah berputar searah jarum jam dengan sudut bertambah 45 derajat (45-90-135-180)","masalah":""}
+{"n":31,"jawab":"E","yakin":"tinggi","pola":"dua bentuk bertukar posisi sambil bertukar warna","masalah":""}
+{"n":32,"jawab":"B","yakin":"tinggi","pola":"jarum panjang berputar 135 derajat searah jarum jam, jarum pendek 45 derajat berlawanan","masalah":""}
+{"n":33,"jawab":"B","yakin":"tinggi","pola":"kolom ketiga adalah gabungan XOR kolom pertama dan kedua (elemen sama saling menghilangkan)","masalah":""}
+{"n":34,"jawab":"E","yakin":"tinggi","pola":"kotak hitam bergeser sudut berlawanan jarum jam; warna segi lima berulang abu-putih-hitam","masalah":""}
+{"n":35,"jawab":"C","yakin":"tinggi","pola":"jumlah segitiga mengikuti Fibonacci (1-2-3-5-8) dan warna bergantian putih-hitam","masalah":""}
+{"n":36,"jawab":"C","yakin":"tinggi","pola":"kolom ketiga adalah gabungan XOR kolom pertama dan kedua (elemen sama saling menghilangkan)","masalah":""}
+{"n":37,"jawab":"D","yakin":"tinggi","pola":"kolom menambah sisi poligon (4-5-6), baris menambah titik (1-3-5)","masalah":""}
+{"n":38,"jawab":"C","yakin":"tinggi","pola":"bendera berputar 135 derajat searah jarum jam dan warna bergantian putih-hitam","masalah":""}
+{"n":39,"jawab":"B","yakin":"tinggi","pola":"semua titik di luar bentuk berpindah ke dalam bentuk","masalah":""}
+{"n":40,"jawab":"A","yakin":"tinggi","pola":"kotak hitam bergeser searah jarum jam di tepi, lingkaran berlawanan jarum jam","masalah":""}
+{"n":41,"jawab":"B","yakin":"tinggi","pola":"jumlah kolom ketiga sama dengan kolom pertama dikurangi kolom kedua; kolom ketiga berwarna hitam","masalah":""}
+{"n":42,"jawab":"B","yakin":"tinggi","pola":"bentuk per baris, warna per kolom (putih-abu-hitam), jumlah 1-2-3 lengkap tiap baris-kolom","masalah":""}
+{"n":43,"jawab":"D","yakin":"tinggi","pola":"kolom ketiga hanya memuat elemen yang ada di kolom pertama sekaligus kolom kedua (irisan)","masalah":""}
+{"n":44,"jawab":"C","yakin":"tinggi","pola":"bentuk L berputar 90 derajat searah jarum jam dan warna berulang putih-abu-hitam","masalah":""}
+{"n":45,"jawab":"B","yakin":"tinggi","pola":"jumlah bentuk bertambah satu dan warnanya dibalik menjadi hitam","masalah":""}
+{"n":46,"jawab":"A","yakin":"tinggi","pola":"bentuk luar dan dalam lengkap tiap baris-kolom; warna isi hitam-putih-abu tiap kolom","masalah":""}
+{"n":47,"jawab":"E","yakin":"tinggi","pola":"kotak hitam maju 3 langkah tepi searah jarum jam, lingkaran mundur 2 langkah","masalah":""}
+{"n":48,"jawab":"C","yakin":"tinggi","pola":"bentuk luar dan simbol dalam masing-masing muncul tepat sekali per baris dan kolom","masalah":""}
+{"n":49,"jawab":"B","yakin":"tinggi","pola":"jumlah bentuk dibagi dua dan warnanya dibalik","masalah":""}
+{"n":50,"jawab":"E","yakin":"tinggi","pola":"susunan vertikal atas-ke-bawah diubah menjadi horizontal kiri-ke-kanan dengan urutan tetap","masalah":""}
+{"n":51,"jawab":"E","yakin":"tinggi","pola":"sisi poligon dan jumlah titik masing-masing bertambah satu tiap langkah","masalah":""}
+{"n":52,"jawab":"A","yakin":"tinggi","pola":"jumlah bangun dan jumlah sisi tiap bangun saling bertukar","masalah":""}
+{"n":53,"jawab":"A","yakin":"tinggi","pola":"bentuk dalam pindah ke atas bentuk luar dan warna keduanya dibalik","masalah":""}
+{"n":54,"jawab":"D","yakin":"tinggi","pola":"sisi poligon berkurang satu (7-6-5-4-3) sedangkan jumlah titik bertambah satu (1-2-3-4-5)","masalah":""}
+{"n":55,"jawab":"B","yakin":"tinggi","pola":"sisi poligon bertambah satu dan warna dibalik menjadi hitam","masalah":""}
+{"n":56,"jawab":"E","yakin":"tinggi","pola":"gambar dicerminkan secara vertikal (atas-bawah)","masalah":""}
+{"n":57,"jawab":"E","yakin":"tinggi","pola":"bendera berputar 45 derajat berlawanan jarum jam dan warna bergantian abu-hitam","masalah":""}
+{"n":58,"jawab":"E","yakin":"tinggi","pola":"semua titik di luar bentuk berpindah ke dalam bentuk","masalah":""}
+{"n":59,"jawab":"C","yakin":"tinggi","pola":"jumlah lingkaran bertambah +1, +2, +3, +4 (1-2-4-7-11) dan warna bergantian putih-hitam","masalah":""}
+{"n":60,"jawab":"A","yakin":"tinggi","pola":"tiap kolom berputar 90 derajat berlawanan jarum jam dan warna bergantian hitam-putih-hitam","masalah":""}
+{"n":61,"jawab":"A","yakin":"tinggi","pola":"dua bentuk bertukar posisi sambil bertukar warna","masalah":""}
+{"n":62,"jawab":"D","yakin":"tinggi","pola":"segitiga kecil berpindah sudut searah jarum jam; warna lingkaran berulang hitam-abu-putih","masalah":""}
+{"n":63,"jawab":"E","yakin":"tinggi","pola":"bentuk per baris, warna per kolom (hitam-abu-putih), jumlah 1-2-3 lengkap tiap baris-kolom","masalah":""}
+{"n":64,"jawab":"C","yakin":"tinggi","pola":"diputar 90 derajat searah jarum jam dan warna dibalik","masalah":""}
+{"n":65,"jawab":"A","yakin":"tinggi","pola":"kotak hitam melompat sudut berlawanan jarum jam, lingkaran bergeser tepi searah jarum jam","masalah":""}
+{"n":66,"jawab":"D","yakin":"tinggi","pola":"ruji bertambah satu tiap 45 derajat searah jarum jam, titik di ruji terbaru","masalah":""}
+{"n":67,"jawab":"D","yakin":"tinggi","pola":"setengah lingkaran berputar 45 derajat berlawanan jarum jam; ikon sudut bergantian segitiga-lingkaran","masalah":""}
+{"n":68,"jawab":"D","yakin":"tinggi","pola":"pola selang-seling; posisi ganjil poligon abu-abu berkurang satu sisi (7-6-5)","masalah":""}
+{"n":69,"jawab":"E","yakin":"tinggi","pola":"diputar 90 derajat searah jarum jam dan warna dibalik","masalah":""}
+{"n":70,"jawab":"B","yakin":"tinggi","pola":"panah berputar +45 derajat tiap kolom dan +90 derajat tiap baris; titik -1/kolom, +1/baris","masalah":""}
+{"n":71,"jawab":"A","yakin":"tinggi","pola":"jumlah bentuk berkurang satu dan warnanya dibalik menjadi putih","masalah":""}
+{"n":72,"jawab":"E","yakin":"tinggi","pola":"jumlah kolom ketiga sama dengan jumlah kolom pertama ditambah kedua; kolom ketiga berwarna abu-abu","masalah":""}
+{"n":73,"jawab":"B","yakin":"tinggi","pola":"gambar dicerminkan secara vertikal (atas-bawah)","masalah":""}
+{"n":74,"jawab":"B","yakin":"tinggi","pola":"bentuk luar masuk ke dalam di langkah berikutnya (siklus 4 bentuk), warna isi putih-abu-hitam","masalah":""}
+{"n":75,"jawab":"B","yakin":"tinggi","pola":"jumlah bentuk dikali dua dan warnanya dibalik","masalah":""}
+{"n":76,"jawab":"A","yakin":"tinggi","pola":"bentuk per kolom, warna per baris (hitam-putih-abu), jumlah 1-2-3 lengkap tiap baris-kolom","masalah":""}
+{"n":77,"jawab":"E","yakin":"tinggi","pola":"susunan vertikal bawah-ke-atas diubah menjadi horizontal kiri-ke-kanan","masalah":""}
+{"n":78,"jawab":"D","yakin":"tinggi","pola":"bentuk luar dan dalam bertukar tempat, bentuk dalam berubah menjadi hitam","masalah":""}
+{"n":79,"jawab":"E","yakin":"tinggi","pola":"sisi poligon berkurang satu, jumlah titik bertambah satu","masalah":""}
+{"n":80,"jawab":"C","yakin":"tinggi","pola":"kotak hitam melompat sudut searah jarum jam, lingkaran bergeser tepi searah jarum jam","masalah":""}
+{"n":81,"jawab":"E","yakin":"tinggi","pola":"gambar dicerminkan secara horizontal (kiri-kanan)","masalah":""}
+{"n":82,"jawab":"A","yakin":"tinggi","pola":"bentuk L berputar 90 derajat berlawanan jarum jam dan warna berulang hitam-putih-abu","masalah":""}
+{"n":83,"jawab":"C","yakin":"tinggi","pola":"kolom ketiga hanya memuat elemen yang ada di kolom pertama sekaligus kedua (irisan)","masalah":""}
+{"n":84,"jawab":"D","yakin":"tinggi","pola":"kolom ketiga adalah gabungan (union) semua elemen dari kolom pertama dan kedua","masalah":""}
+{"n":85,"jawab":"B","yakin":"tinggi","pola":"tiap kolom berputar 45 derajat searah jarum jam dan warna putih-abu-hitam","masalah":""}
+{"n":86,"jawab":"A","yakin":"tinggi","pola":"jarum panjang berputar 90 derajat searah jarum jam, jarum pendek 45 derajat berlawanan","masalah":""}
+{"n":87,"jawab":"B","yakin":"tinggi","pola":"susunan vertikal bawah-ke-atas diubah menjadi horizontal kiri-ke-kanan","masalah":""}
+{"n":88,"jawab":"E","yakin":"tinggi","pola":"kolom menambah sisi poligon (3-4-5), baris menambah titik (1-2-3)","masalah":""}
+{"n":89,"jawab":"E","yakin":"tinggi","pola":"bentuk luar bergantian lingkaran-persegi, jumlah titik bertambah satu (1-2-3-4-5)","masalah":""}
+{"n":90,"jawab":"B","yakin":"tinggi","pola":"sisi poligon berkurang dua, jumlah titik bertambah dua","masalah":""}
+{"n":91,"jawab":"B","yakin":"tinggi","pola":"gambar dicerminkan secara horizontal (kiri-kanan)","masalah":""}
+{"n":92,"jawab":"A","yakin":"tinggi","pola":"panah berputar 45 derajat searah jarum jam, lingkaran sudut bergantian putih-hitam","masalah":""}
+{"n":93,"jawab":"E","yakin":"tinggi","pola":"kolom ketiga hanya memuat elemen yang ada di kolom pertama sekaligus kedua (irisan)","masalah":""}
+{"n":94,"jawab":"A","yakin":"tinggi","pola":"kotak dan lingkaran turun tiap baris; tiap kolom kotak ke kanan, lingkaran ke kiri","masalah":""}
+{"n":95,"jawab":"D","yakin":"tinggi","pola":"kolom ketiga adalah gabungan XOR kolom pertama dan kedua (elemen sama saling menghilangkan)","masalah":""}
+{"n":96,"jawab":"A","yakin":"tinggi","pola":"kolom ketiga adalah gabungan (union) semua elemen dari kolom pertama dan kedua","masalah":""}
+{"n":97,"jawab":"D","yakin":"tinggi","pola":"ruji bertambah satu tiap 45 derajat berlawanan jarum jam, titik di ruji terbaru","masalah":""}
+{"n":98,"jawab":"E","yakin":"tinggi","pola":"jumlah persegi berkurang -1, -2, -3, -4 (12-11-9-6-2) dan warna bergantian hitam-putih","masalah":""}
+{"n":99,"jawab":"C","yakin":"tinggi","pola":"kotak dan lingkaran turun tiap baris; tiap kolom kotak ke kanan, lingkaran ke kiri","masalah":""}
+{"n":100,"jawab":"C","yakin":"tinggi","pola":"jarum panjang berputar 45 derajat searah jarum jam, jarum pendek 90 derajat searah jarum jam","masalah":""}
+{"n":101,"jawab":"D","yakin":"tinggi","pola":"bentuk luar dan dalam bertukar tempat, bentuk dalam berubah menjadi putih","masalah":""}
+{"n":102,"jawab":"D","yakin":"tinggi","pola":"jarum panjang berputar 45 derajat berlawanan jarum jam, jarum pendek 90 derajat searah jarum jam","masalah":""}
+{"n":103,"jawab":"B","yakin":"tinggi","pola":"setengah lingkaran berputar 135 derajat searah jarum jam; ikon sudut berulang lingkaran-kotak-segitiga","masalah":""}
+{"n":104,"jawab":"A","yakin":"tinggi","pola":"jumlah kolom ketiga sama dengan kolom pertama ditambah kedua; kolom ketiga berwarna hitam","masalah":""}
+{"n":105,"jawab":"E","yakin":"tinggi","pola":"bentuk luar dan dalam bertukar tempat, luar tetap putih dan dalam tetap abu-abu","masalah":""}
+{"n":106,"jawab":"C","yakin":"tinggi","pola":"gambar dicerminkan secara horizontal (kiri-kanan)","masalah":""}
+{"n":107,"jawab":"D","yakin":"tinggi","pola":"sisi poligon bertambah satu (3-4-5-6-7) sedangkan jumlah titik berkurang satu (5-4-3-2-1)","masalah":""}
+{"n":108,"jawab":"A","yakin":"tinggi","pola":"bentuk per kolom, warna per baris (putih-hitam-abu), jumlah 1-2-3 lengkap tiap baris-kolom","masalah":""}
+{"n":109,"jawab":"C","yakin":"tinggi","pola":"jumlah kolom ketiga sama dengan kolom pertama dikurangi kedua; kolom ketiga berwarna putih","masalah":""}
+{"n":110,"jawab":"C","yakin":"tinggi","pola":"tiap kolom berputar 90 derajat searah jarum jam dan warna putih-hitam-abu","masalah":""}
+{"n":111,"jawab":"A","yakin":"tinggi","pola":"sisi poligon dan jumlah titik masing-masing bertambah satu","masalah":""}
+{"n":112,"jawab":"B","yakin":"tinggi","pola":"kolom ketiga adalah gabungan (union) semua elemen dari kolom pertama dan kedua","masalah":""}
+{"n":113,"jawab":"D","yakin":"tinggi","pola":"kolom ketiga adalah gabungan (union) semua elemen dari kolom pertama dan kedua","masalah":""}
+{"n":114,"jawab":"C","yakin":"tinggi","pola":"bentuk luar masuk ke dalam di langkah berikutnya (siklus 4 bentuk), warna isi abu-hitam-putih","masalah":""}
+{"n":115,"jawab":"E","yakin":"tinggi","pola":"pola selang-seling; posisi ganjil poligon hitam bertambah satu sisi (3-4-5)","masalah":""}
+{"n":116,"jawab":"C","yakin":"tinggi","pola":"kolom ketiga adalah gabungan XOR kolom pertama dan kedua (elemen sama saling menghilangkan)","masalah":""}
+{"n":117,"jawab":"C","yakin":"tinggi","pola":"bentuk luar dan dalam bertukar tempat, luar tetap putih dan dalam tetap hitam","masalah":""}
+{"n":118,"jawab":"D","yakin":"tinggi","pola":"kolom ketiga adalah gabungan XOR kolom pertama dan kedua (elemen sama saling menghilangkan)","masalah":""}
+{"n":119,"jawab":"A","yakin":"tinggi","pola":"bentuk luar dan dalam lengkap tiap baris-kolom; warna isi abu-hitam-putih tiap kolom","masalah":""}
+{"n":120,"jawab":"E","yakin":"tinggi","pola":"jarum panjang berputar 90 derajat berlawanan jarum jam, jarum pendek 45 derajat searah jarum jam","masalah":""}
