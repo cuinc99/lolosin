@@ -21,4 +21,4 @@ Diperiksa 2 Januari 2027 dari luar, tanpa mengubah apa pun.
 2. **Web Analytics: matikan injeksi otomatis** untuk `lolosin.cuinc99.dev`. Skripnya (`static.cloudflareinsights.com/beacon.min.js`) disisipkan zona dan diblokir CSP, jadi tidak menghasilkan data apa pun dan hanya memunculkan galat di konsol. Letaknya: Analytics & Logs → Web Analytics → situs → Manage site → nonaktifkan pemasangan otomatis. Bila Anda memang ingin statistik kunjungan, itu berarti melonggarkan CSP dan mengubah halaman Privasi yang kini menyatakan "tanpa pelacak".
 3. **Network Error Logging (boleh dibiarkan).** Cloudflare mengirim header `nel` dan `report-to`, sehingga browser bisa melaporkan kegagalan jaringan ke Cloudflare. Halaman Privasi sudah menyebutnya. Bisa dimatikan di Network → Network Error Logging.
 
-Pengaturan zona dan DNS belum diubah. Branch `perbaikan-rilis` belum di-push ke GitHub.
+Pengaturan zona dan DNS belum diubah. `perbaikan-rilis` sudah digabung ke `main` dan di-push pada 2 Januari 2027.
