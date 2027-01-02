@@ -89,4 +89,6 @@ Yang bisa menghapus data:
 
 ## Status uji
 
-28 Desember 2026: 134 tes unit dan 118 tes peramban (desktop dan ponsel) lulus, termasuk ujian penuh tanpa jaringan dan pembaruan ke rilis baru dengan data yang tetap utuh. Belum dicoba di ponsel sungguhan (termasuk memasang di iPhone dan mengirim cadangan ke WhatsApp) dan belum dicoba oleh orang yang jarang memakai aplikasi.
+2 Januari 2027: 141 tes unit dan 136 tes peramban (desktop dan ponsel) lulus, termasuk ujian penuh tanpa jaringan dan pembaruan ke rilis baru dengan data yang tetap utuh. Belum dicoba di ponsel sungguhan (termasuk memasang di iPhone dan mengirim cadangan ke WhatsApp) dan belum dicoba oleh orang yang jarang memakai aplikasi.
+
+Di lingkungan yang membatasi jumlah thread, seperti sandbox agen, tes yang membuka tab kedua bisa gagal dengan `net::ERR_ABORTED` bila semua tes dijalankan sekaligus. Jalankan per bagian: `npx playwright test --workers=1 --shard=1/4`, lalu 2/4, 3/4, dan 4/4.
