@@ -74,7 +74,11 @@ test('laporan soal: tanpa server pun ada penjelasan, dan bisa dicoba lagi', asyn
   await tombol(page, 'Periksa jawaban').click();
   await tombol(page, 'Laporkan soal ini').click();
   await tombol(page, 'Gambarnya tidak jelas').click();
-  await expect(page.getByText('Laporan belum bisa dikirim')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Laporan belum bisa dikirim');
+  await expect(dialog).toContainText(/Nomor soal: P\d+-TIU-\d\d/); // jalan lain: email yang isinya sudah siap
+  await expect(tombol(page, 'Kirim lewat email')).toBeVisible();
+  await tombol(page, 'Nanti saja').click();
   await expect(tombol(page, 'Laporkan soal ini')).toBeEnabled();
   expect((await data(page)).lapor).toEqual([]);
 });

@@ -5,7 +5,7 @@ Semua hal di bawah sengaja tidak saya lakukan sendiri. Urutannya dari yang palin
 | # | Keputusan | Saran saya | Cara melakukannya |
 |---|---|---|---|
 | 1 | Menayangkan branch `perbaikan-rilis` | Tayangkan, lalu baca `npm run laporan` tiap hari selama masa SKD | `npm run deploy`. Deploy pertama juga membuat database D1 untuk laporan soal bila belum ada; simpan perubahan `wrangler.jsonc` |
-| 2 | Alamat kontak | Buat email khusus Lolosin, bukan email pribadi atau kantor | Isi `email` (atau `pesan`, tautan `https://wa.me/…`) di `public/js/pemilik.js`. Tombol kirim laporan lewat email muncul sendiri |
+| 2 | Alamat kontak | **Sudah diputuskan 2 Januari 2027.** Emailnya tampil di halaman Kontak dan di dialog laporan yang gagal terkirim | Mengubahnya: `email` (atau `pesan`, tautan `https://wa.me/…`) di `public/js/pemilik.js`, lalu tayangkan |
 | 3 | Nama pembuat | Kini tertulis `cuinc99`, dari alamat situsnya. Nama asli lebih dipercaya, tetapi itu pilihan Anda | Ubah `nama` di `public/js/pemilik.js` |
 | 4 | Peninjau manusia | Minta guru atau alumni CPNS memeriksa 100–200 soal TWK dan TKP. Semua pemeriksaan sejauh ini dilakukan AI | `node alat/status.mjs --tinjau P1-TWK-01 …` mencatat soal yang sudah mereka periksa |
 | 5 | Dukungan sukarela | Trakteer | [usulan-premium.md](usulan-premium.md) bagian 1 |

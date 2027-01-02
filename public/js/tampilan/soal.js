@@ -82,7 +82,11 @@ export function laporSoal(soal) {
         isi: [h('p', {}, SEBAB_LAPOR[hasil]), h('p', {}, `Anda juga bisa mengirimnya lewat ${lain.nama}. Isinya sudah disiapkan:`), h('div', { class: 'kertas' }, paragraf(teksLaporan(soal.id, alasan)))],
         ya: `Kirim lewat ${lain.nama}`,
         tidak: 'Nanti saja',
-      })) open(lain.url, '_blank', 'noopener');
+      })) {
+        // mailto di tab baru meninggalkan tab kosong di sebagian ponsel.
+        if (lain.url.startsWith('mailto:')) location.assign(lain.url);
+        else open(lain.url, '_blank', 'noopener');
+      }
       return;
     }
     simpanan.data.lapor.push(soal.id);

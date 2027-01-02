@@ -1,5 +1,6 @@
 // Isinya harus sama dengan kenyataan di simpanan.js, ai.js, lapor.js, dan worker/index.js.
 import { URAIAN_AI } from '../ai.js';
+import { PEMILIK } from '../pemilik.js';
 import { h } from '../util.js';
 import { bagian, butir } from './bagian.js';
 
@@ -15,7 +16,8 @@ export function tampilPrivasi() {
         butir(
           [h('b', {}, 'Minta saran AI. '), URAIAN_AI],
           [h('b', {}, 'Laporkan soal ini. '), 'Yang dikirim hanya nomor soal dan alasan yang Anda pilih. Server menyimpan jumlah laporan per soal dan tanggal terakhirnya, tanpa menyimpan siapa yang melapor.'],
-          [h('b', {}, 'Bagikan kartu nilai dan kirim cadangan. '), 'Berkasnya dibuat di perangkat Anda dan hanya sampai ke aplikasi yang Anda pilih. Berkas cadangan berisi semua data Anda, jadi kirimlah ke diri sendiri.'])),
+          [h('b', {}, 'Bagikan kartu nilai dan kirim cadangan. '), 'Berkasnya dibuat di perangkat Anda dan hanya sampai ke aplikasi yang Anda pilih. Berkas cadangan berisi semua data Anda, jadi kirimlah ke diri sendiri.'],
+          ...(PEMILIK.email ? [[h('b', {}, 'Menulis email ke kami. '), 'Alamat email dan isi surat Anda sampai ke pembuat Lolosin, seperti surat biasa. Tidak ada yang terkirim sebelum Anda menekan kirim di aplikasi email.']] : []))),
       bagian('Yang tidak ada',
         'Tidak ada akun, iklan, atau pelacak. Lolosin tidak memasang kuki.'),
       bagian('Server dan alamat internet Anda',
