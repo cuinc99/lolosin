@@ -13,16 +13,15 @@ Di server tanpa peramban, login dengan `npx wrangler login --device`.
 
 ## Database laporan soal
 
-`LAPORAN` di `wrangler.jsonc` sengaja belum punya `database_id`. Pada deploy pertama sesudah 28 Des 2026, Wrangler
-membuat database D1 `lolosin-laporan` dan menulis id-nya ke `wrangler.jsonc`; bila ditanya, pilih membuat yang baru.
-Simpan perubahan berkas itu. Tabelnya dibuat otomatis saat laporan pertama masuk, jadi sebelum itu `npm run laporan`
-menjawab "no such table". Laporan dibatasi 6 per menit per alamat dan 100 per hari untuk semua pengunjung.
+Database D1 `lolosin-laporan` dibuat pada deploy 2 Januari 2027; id-nya ada di `wrangler.jsonc`. Baca isinya dengan
+`npm run laporan`. Laporan dibatasi 6 per menit per alamat dan 100 per hari untuk semua pengunjung.
 
-## Sebelum menayangkan `perbaikan-rilis`
+## Rilis 2 Januari 2027 (`perbaikan-rilis`)
 
-Baca [laporan/keputusan-pemilik.md](laporan/keputusan-pemilik.md). Halaman statis `public/panduan/` disajikan Cloudflare tanpa
-akhiran `.html` (bawaan `html_handling`), sesuai alamat di `public/sitemap.xml`. Sesudah tayang, daftarkan sitemap itu di
-Google Search Console bila ingin lebih cepat ditemukan.
+Tayang sebagai versi `b32dfa9b-cadd-4b3b-9a43-8f7ec6a990bd`. Versi sebelumnya `388bcbdf-5f93-479d-8c98-ae7765027ea2`, bila perlu kembali.
+Halaman statis `public/panduan/` disajikan Cloudflare tanpa akhiran `.html`, sesuai alamat di `public/sitemap.xml`. Daftarkan
+sitemap itu di Google Search Console bila ingin lebih cepat ditemukan. Cloudflare menambahkan daftar bot AI yang ditolak di
+atas `robots.txt`; mesin pencari tetap diizinkan.
 
 ## Catatan rilis pertama: lewat API
 

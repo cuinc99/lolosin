@@ -19,9 +19,9 @@
   // Jatah analisis AI harian untuk semua pengunjung.
   "durable_objects": { "bindings": [{ "name": "JATAH", "class_name": "Jatah" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Jatah"] }],
-  // Laporan soal keliru. Tanpa id: Wrangler membuat databasenya saat deploy pertama dan menulis id-nya ke sini.
+  // Laporan soal keliru. Databasenya dibuat Wrangler saat deploy 2 Januari 2027.
   // Membacanya: `npm run laporan`.
-  "d1_databases": [{ "binding": "LAPORAN", "database_name": "lolosin-laporan" }],
+  "d1_databases": [{ "binding": "LAPORAN", "database_name": "lolosin-laporan", "database_id": "b88f0b8d-7618-47c2-8c74-d380eb068da0" }],
   // Log otomatis dimatikan supaya isi dan alamat permintaan tidak terekam.
   "observability": { "enabled": false },
   "routes": [{ "pattern": "lolosin.cuinc99.dev", "custom_domain": true }],

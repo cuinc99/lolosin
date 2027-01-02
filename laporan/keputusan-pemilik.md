@@ -4,7 +4,7 @@ Semua hal di bawah sengaja tidak saya lakukan sendiri. Urutannya dari yang palin
 
 | # | Keputusan | Saran saya | Cara melakukannya |
 |---|---|---|---|
-| 1 | Menayangkan branch `perbaikan-rilis` | Tayangkan, lalu baca `npm run laporan` tiap hari selama masa SKD | `npm run deploy`. Deploy pertama juga membuat database D1 untuk laporan soal bila belum ada; simpan perubahan `wrangler.jsonc` |
+| 1 | Menayangkan branch `perbaikan-rilis` | **Sudah tayang 2 Januari 2027.** Baca `npm run laporan` tiap hari selama masa SKD | Kembali ke versi lama: `npx wrangler rollback` |
 | 2 | Alamat kontak | **Sudah diputuskan 2 Januari 2027.** Emailnya tampil di halaman Kontak dan di dialog laporan yang gagal terkirim | Mengubahnya: `email` (atau `pesan`, tautan `https://wa.me/…`) di `public/js/pemilik.js`, lalu tayangkan |
 | 3 | Nama pembuat | Kini tertulis `cuinc99`, dari alamat situsnya. Nama asli lebih dipercaya, tetapi itu pilihan Anda | Ubah `nama` di `public/js/pemilik.js` |
 | 4 | Peninjau manusia | Minta guru atau alumni CPNS memeriksa 100–200 soal TWK dan TKP. Semua pemeriksaan sejauh ini dilakukan AI | `node alat/status.mjs --tinjau P1-TWK-01 …` mencatat soal yang sudah mereka periksa |
@@ -21,4 +21,4 @@ Diperiksa 2 Januari 2027 dari luar, tanpa mengubah apa pun.
 2. **Web Analytics: matikan injeksi otomatis** untuk `lolosin.cuinc99.dev`. Skripnya (`static.cloudflareinsights.com/beacon.min.js`) disisipkan zona dan diblokir CSP, jadi tidak menghasilkan data apa pun dan hanya memunculkan galat di konsol. Letaknya: Analytics & Logs → Web Analytics → situs → Manage site → nonaktifkan pemasangan otomatis. Bila Anda memang ingin statistik kunjungan, itu berarti melonggarkan CSP dan mengubah halaman Privasi yang kini menyatakan "tanpa pelacak".
 3. **Network Error Logging (boleh dibiarkan).** Cloudflare mengirim header `nel` dan `report-to`, sehingga browser bisa melaporkan kegagalan jaringan ke Cloudflare. Halaman Privasi sudah menyebutnya. Bisa dimatikan di Network → Network Error Logging.
 
-Saya tidak mengubah DNS, zona, atau Worker apa pun, tidak melakukan push, dan tidak men-deploy.
+Pengaturan zona dan DNS belum diubah. Branch `perbaikan-rilis` belum di-push ke GitHub.
