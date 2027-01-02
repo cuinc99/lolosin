@@ -9,7 +9,7 @@ Isi `public/` disajikan apa adanya. Nama kode, komentar, dan teks antarmuka mema
 - `npm run cek`: halaman statis, versi cache luring, validator bank soal, status pemeriksaan soal, tipe, dan tes unit. Beberapa detik; berjalan otomatis sebelum commit.
 - `npm run e2e`: tes peramban (desktop dan ponsel). Satu tes: `npx playwright test -g "luring"`.
 - `npm run semua`: `cek` lalu `e2e`. Jalankan sebelum menyatakan pekerjaan selesai.
-- `npm run deploy`: menayangkan ke situs publik. Hanya bila pemilik memintanya.
+- `npm run deploy`: menayangkan ke situs publik. Hanya bila pemilik memintanya. Hanya dari `main` yang bersih dan sudah di-push; `alat/cek-rilis.mjs` menolaknya bila tidak. Bila terpaksa memakai `npx wrangler deploy`, jalankan penjaga itu dulu.
 
 ## Peta
 
